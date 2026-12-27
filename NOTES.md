@@ -43,3 +43,7 @@ The checker records the survey week after a successful send. A second run for th
 ## 9. CSV downloads
 
 `exports.py` reshapes selected areas to one row per reported week and area. Rows carry an area code, name, unit price and source. The receipt export keeps amounts and calculated mileage but drops internal SQLite IDs. The buttons download directly in the browser.
+
+## 10. Station map
+
+`stations.py` gets the ZIP center offline. A small Overpass query looks for OpenStreetMap fuel nodes, ways and relations. Ways and relations use the center supplied by Overpass. Sorting by straight-line distance puts nearby entries first. `pages/map.py` plots native Streamlit markers and links each table row to the source map.

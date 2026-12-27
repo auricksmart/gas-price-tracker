@@ -56,3 +56,9 @@ Show fuel only. A traveler split and the cost of a 10¢ price increase turn the 
 ## CSV format
 
 Write UTF-8 with a byte order mark for Windows spreadsheet compatibility. Use ISO dates and numeric prices without dollar signs, with units in the headers. Missing surveys are excluded. Unknown mileage remains blank. The current chart filters define price exports, while the log export contains all receipts in odometer order.
+
+## Optional station search
+
+After the nine required features passed, I chose a ZIP search instead of automatic location detection. [zipcodes](https://pypi.org/project/zipcodes/) includes coordinates from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No geocoder receives the ZIP. A search sends its approximate center and radius to the [Private.coffee Overpass instance](https://overpass.private.coffee/), whose operator explicitly permits applications.
+
+The [Overpass query](https://wiki.openstreetmap.org/wiki/Overpass_API/Overpass_QL) uses `amenity=fuel` and a radius of up to five miles. Requests are user-initiated and cached for one hour per session. Results show locations and straight-line distances only. The [OpenStreetMap credit](https://www.openstreetmap.org/copyright) is visible alongside the [Streamlit map](https://docs.streamlit.io/develop/api-reference/charts/st.map), which loads CARTO tiles. Tests use fake Overpass responses. No third-party search is needed at startup.

@@ -21,7 +21,7 @@ Work from top to bottom. Check an item only after running it. Each numbered step
 - [x] 7. Calculate trip fuel cost from distance, efficiency and the current price.
 - [x] 8. Manage area targets. Check fresh prices in check_alerts.py and test SMTP without sending mail. Document Windows scheduling.
 - [x] 9. Export price history and fill-ups as CSV.
-- [ ] 10. Evaluate a locations-only Overpass map after steps 1-9 pass. Add and test it if practical.
+- [x] 10. Evaluate a locations-only Overpass map after steps 1-9 pass. Add and test it if practical.
 - [ ] Evaluate useful portfolio extras and record the choices and verification.
 - [ ] Review wide and narrow layouts, offline messages and empty states.
 - [ ] Write the README with background, EIA limitations, PowerShell setup, keys, tests, scheduling, screenshot slots, learning notes and deployment.
@@ -30,7 +30,7 @@ Work from top to bottom. Check an item only after running it. Each numbered step
 
 - [ ] pytest passes without failures, including math, persistence and mocked alerts.
 - [ ] streamlit run app.py starts and all pages run in sample and mocked API modes.
-- [ ] Features 1-9 work. The optional map has a recorded outcome.
+- [x] Features 1-9 work. The optional map has a recorded outcome.
 - [ ] Only Python and configuration for the UI. No hand-written JavaScript, CSS, HTML or unsafe HTML.
 - [ ] No secrets in Git. .env.example, .gitignore and pinned requirements.txt are present.
 - [ ] README.md covers every requested topic.
