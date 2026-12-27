@@ -33,3 +33,9 @@
 ## 7. Trip cost
 
 `pages/trip.py` chooses an area average or a pump price. It can reuse the log's weighted MPG. Divide total miles by MPG to get gallons, then multiply by the price per gallon. A switch doubles one-way miles for a return trip.
+
+## 8. Price alerts
+
+`pages/targets.py` saves a threshold for each area. `check_alerts.py` fetches a new report each time and skips areas absent from the newest week. `alerts.py` keeps the matching rule, message text and SMTP call separate. The test suite replaces SMTP with a fake. A dry run only previews matches.
+
+The checker records the survey week after a successful send. A second run for that week does not resend the same alert. If the mail server rejects the login, the database transaction rolls back.

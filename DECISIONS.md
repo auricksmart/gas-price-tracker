@@ -46,3 +46,9 @@ The estimate starts at the latest price, so a fitted intercept does not introduc
 ## Trip estimates
 
 Show fuel only. A traveler split and the cost of a 10¢ price increase turn the estimate into a planning tool. Manual pricing keeps it usable if the first live request fails. Logged fuel economy is opt-in because a trip may use another car.
+
+## Alert delivery
+
+- Combine eligible areas into one message for a single configured recipient. The checker requires fresh EIA data, even if the dashboard has cached prices. The target comparison is inclusive. Editing a target retains its last emailed week.
+- A brief write transaction serializes competing checks through delivery. As with any email plus database design, a process crash after SMTP accepts the message and before SQLite commits could allow a retry. The scheduler instructions also avoid overlapping instances.
+- No account credentials or real deliveries were needed for development. Test doubles cover both [STARTTLS and SMTP over TLS](https://docs.python.org/3/library/smtplib.html). Connections use a [default certificate-checking TLS context](https://docs.python.org/3/library/ssl.html#ssl.create_default_context). Public demo mode disables scheduled delivery.

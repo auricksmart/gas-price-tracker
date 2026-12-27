@@ -189,3 +189,25 @@ def test_trip_works_without_saved_prices(api, monkeypatch):
     assert not app.metric
     app.number_input[0].set_value(3.50).run()
     assert app.metric[0].value == "$15.00"
+
+
+def test_add_update_and_remove_alert_without_mail():
+    app = run_app().switch_page("pages/targets.py").run()
+    assert not app.exception and not app.dataframe
+    app.number_input[0].set_value(3.100)
+    app.button[0].click().run()
+    assert not app.exception
+    assert app.dataframe[0].value.iloc[0].Status == "At target"
+    app.number_input[0].set_value(2.700)
+    app.button[0].click().run()
+    assert len(app.dataframe[0].value) == 1
+    assert app.dataframe[0].value.iloc[0].Status == "Above target"
+    app.button[1].click().run()
+    assert not app.exception and not app.dataframe
+
+
+def test_alerts_page_displays_mock_price(monkeypatch, api):
+    monkeypatch.setenv("EIA_API_KEY", "test-only")
+    app = run_app().switch_page("pages/targets.py").run()
+    assert not app.exception
+    assert any("$3.050/gal" in line.value for line in app.caption)

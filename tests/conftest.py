@@ -1,5 +1,6 @@
 from contextlib import closing
 from datetime import date, timedelta
+import smtplib
 from unittest.mock import Mock
 
 import pytest
@@ -15,6 +16,8 @@ def offline(monkeypatch, tmp_path):
         pytest.fail("A test attempted a network request. Mock it first.")
 
     monkeypatch.setattr(requests.Session, "request", unexpected_request)
+    monkeypatch.setattr(smtplib, "SMTP", unexpected_request)
+    monkeypatch.setattr(smtplib, "SMTP_SSL", unexpected_request)
     monkeypatch.setenv("GAS_TRACKER_DB", str(tmp_path / "test.db"))
     for name in ("EIA_API_KEY", "PUBLIC_DEMO", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "ALERT_TO"):
         monkeypatch.delenv(name, raising=False)

@@ -22,6 +22,12 @@ def connect(path):
             full INTEGER NOT NULL CHECK (full IN (0, 1))
         );
 
+        CREATE TABLE IF NOT EXISTS alerts (
+            area TEXT PRIMARY KEY,
+            target REAL NOT NULL CHECK (target > 0),
+            last_sent TEXT
+        );
+
         CREATE TABLE IF NOT EXISTS refresh (
             id INTEGER PRIMARY KEY CHECK (id = 1),
             checked_at REAL NOT NULL,

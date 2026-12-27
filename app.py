@@ -9,6 +9,7 @@ page = st.navigation([
     st.Page("pages/compare.py", title="Compare", icon=":material/compare_arrows:"),
     st.Page("pages/fillups.py", title="Fill-up log", icon=":material/receipt_long:"),
     st.Page("pages/trip.py", title="Trip cost", icon=":material/route:"),
+    st.Page("pages/targets.py", title="Price alerts", icon=":material/notifications:"),
 ], position="top")
 
 with st.container(horizontal_alignment="center"):
