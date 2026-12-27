@@ -15,6 +15,7 @@ def week_axis(dates):
 
 def price_chart(series):
     data = series.rename("price").rename_axis("week").reset_index()
+    data["latest"] = data.week == data.week.max()
     low, high = series.min(), series.max()
     margin = max(0.025, (high - low) * 0.12)
     scale = alt.Scale(domain=[max(0, low - margin), high + margin], nice=False)
@@ -36,10 +37,10 @@ def price_chart(series):
             alt.Tooltip("price:Q", title="Price / gal", format="$.3f"),
         ],
         opacity=alt.condition(
-            alt.datum.week == alt.expr.toDate(data.week.max().isoformat()), alt.value(1), alt.value(0.15)
+            alt.datum.latest, alt.value(1), alt.value(0.12)
         ),
     )
-    return (shade + line + points).properties(height=290).configure_view(stroke=None)
+    return (shade + line + points).properties(height=285).configure_view(stroke=None)
 
 
 def comparison_chart(histories):

@@ -15,6 +15,7 @@ secondaryBackgroundColor = "#EDF3F2"
 textColor = "#142F3C"
 borderColor = "#D4E1DF"
 showWidgetBorder = true
+paddingTop = "1.15rem"
 baseRadius = "0.85rem"
 buttonRadius = "0.6rem"
 font = "sans-serif"

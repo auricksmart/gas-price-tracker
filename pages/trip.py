@@ -43,7 +43,8 @@ with st.container(border=True):
     with st.container(horizontal=True):
         miles = st.number_input("One-way miles", min_value=0.0, max_value=100000.0, value=120.0, step=5.0)
         mpg = st.number_input(
-            "Fuel economy (MPG)", min_value=0.1, value=float(logged_mpg) if from_log else 28.0,
+            "Fuel economy (MPG)", min_value=None if from_log else 0.1,
+            value=float(logged_mpg) if from_log else 28.0,
             disabled=from_log, step=1.0, format="%.1f",
         )
         travelers = st.number_input("Travelers", min_value=1, max_value=100, value=1, step=1)

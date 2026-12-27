@@ -47,7 +47,8 @@ def show_log(log):
     entries, trends = st.tabs(["Receipts", "Trends"])
     with entries:
         st.dataframe(
-            log.iloc[::-1].drop(columns="id"), hide_index=True, width="stretch",
+            log.iloc[::-1].drop(columns="id"), hide_index=True, width="stretch", placeholder="—",
+            column_order=["day", "cost", "mpg", "per_mile", "gallons", "price", "odometer", "full", "miles"],
             column_config={
                 "day": st.column_config.DateColumn("Date"),
                 "gallons": st.column_config.NumberColumn("Gal", format="%.3f"),

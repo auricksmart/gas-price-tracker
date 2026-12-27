@@ -24,7 +24,7 @@ def show_signal(history):
         direction = f"{'fell' if trend < 0 else 'rose'} {abs(trend):.1f}¢"
 
     st.badge(advice, color="green" if gap <= -3 else "blue")
-    st.write(f"The latest price is {position}. Prices {direction} over two weeks.")
+    st.write(f"Gas is {position}. Prices {direction} over two weeks.")
     with st.expander("How the signal works"):
         st.write(
             "At least 3¢ below the 4-week average counts as a good price. "
@@ -48,7 +48,7 @@ def show_forecast(history):
 
     target = history.index[-1].date() + timedelta(weeks=weeks)
     st.write(f"**{dollars(price)}/gal** for the week of {target:%b %d, %Y}")
-    st.caption("This extends the last eight weeks’ trend. Actual prices may differ.")
+    st.caption("Based on an eight-week trend. This estimate is not guaranteed.")
     with st.expander("Method and past accuracy"):
         st.write(
             "A straight line fitted to eight weekly prices gives an average change per week. "

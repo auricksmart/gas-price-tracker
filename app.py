@@ -14,5 +14,5 @@ page = st.navigation([
 ], position="top")
 
 with st.container(horizontal_alignment="center"):
-    with st.container(width=1160, gap="medium"):
+    with st.container(width=1160, gap="small"):
         page.run()

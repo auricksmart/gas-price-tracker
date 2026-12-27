@@ -59,9 +59,9 @@ def fill_signal(series):
     gap = round((float(series.iloc[-1]) - recent) * 100, 5)
     trend = round(float(series.iloc[-1] - series.iloc[-3]) * 100, 5)
     if gap <= -3:
-        advice = "A good time to fill up"
+        advice = "Yes, if you’re due"
     elif trend <= -2:
-        advice = "Consider waiting if you have fuel to spare"
+        advice = "Wait if you have enough fuel"
     elif trend >= 2:
         advice = "Fill up soon if you’re due"
     else:

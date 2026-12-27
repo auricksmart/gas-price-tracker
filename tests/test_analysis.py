@@ -52,8 +52,8 @@ def test_common_week_and_cost_use_the_same_survey():
 
 
 @pytest.mark.parametrize("values, expected, gap, trend", [
-    ([3, 3, 3, 2.96], "A good time", -3, -4),
-    ([3, 3, 3, 2.98], "Consider waiting", -1.5, -2),
+    ([3, 3, 3, 2.96], "Yes, if", -3, -4),
+    ([3, 3, 3, 2.98], "Wait if", -1.5, -2),
     ([3, 3, 3, 3.02], "Fill up soon", 1.5, 2),
     ([3, 3, 3, 3], "Stick to", 0, 0),
     ([3, 3, 3, 2.99], "Stick to", -0.75, -1),
