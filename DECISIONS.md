@@ -36,3 +36,9 @@ A price 3¢ or more below the four-week mean gets priority. Otherwise a two-week
 ## Forecast and extra accuracy check
 
 The estimate starts at the latest price, so a fitted intercept does not introduce a jump at week zero. Eight weeks smooth some noise while keeping the calculation easy to reproduce. Stop at four weeks and withhold nonpositive estimates. The walk-forward check compares mean absolute errors with a no-change baseline over up to 26 target weeks. Both methods use the same dates. A simple model can lose to that baseline. Sample-mode results describe fictional data only.
+
+## Receipts and privacy
+
+- One log represents one vehicle. Increasing odometers allow backdated entries and several stops on one day. Allow edits and confirmed removal so a typo can be fixed. A partial tank counts toward the next completed interval. Overall MPG is total eligible miles divided by total eligible gallons. Unfinished intervals affect total spending only.
+- Each receipt cost is rounded to cents with decimal half-up rounding. Unit prices keep three decimal places.
+- Local SQLite is intended for a single household or student. A public portfolio needs separation between visitors. `PUBLIC_DEMO=true` isolates personal tables in temporary per-session files. Export any records you need before leaving.

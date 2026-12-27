@@ -13,6 +13,15 @@ def connect(path):
             PRIMARY KEY (area, week)
         );
 
+        CREATE TABLE IF NOT EXISTS fillups (
+            id INTEGER PRIMARY KEY,
+            day TEXT NOT NULL,
+            gallons REAL NOT NULL CHECK (gallons > 0),
+            price REAL NOT NULL CHECK (price > 0),
+            odometer INTEGER NOT NULL UNIQUE CHECK (odometer >= 0),
+            full INTEGER NOT NULL CHECK (full IN (0, 1))
+        );
+
         CREATE TABLE IF NOT EXISTS refresh (
             id INTEGER PRIMARY KEY CHECK (id = 1),
             checked_at REAL NOT NULL,

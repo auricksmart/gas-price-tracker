@@ -16,7 +16,7 @@ def offline(monkeypatch, tmp_path):
 
     monkeypatch.setattr(requests.Session, "request", unexpected_request)
     monkeypatch.setenv("GAS_TRACKER_DB", str(tmp_path / "test.db"))
-    for name in ("EIA_API_KEY", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "ALERT_TO"):
+    for name in ("EIA_API_KEY", "PUBLIC_DEMO", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "ALERT_TO"):
         monkeypatch.delenv(name, raising=False)
 
 

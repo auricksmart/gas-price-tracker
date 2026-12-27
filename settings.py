@@ -13,3 +13,7 @@ def api_key():
 
 def db_path():
     return ROOT / os.getenv("GAS_TRACKER_DB", "gas_tracker.db")
+
+
+def public_demo():
+    return os.getenv("PUBLIC_DEMO", "").strip().lower() in ("true", "1", "yes")

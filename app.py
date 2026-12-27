@@ -7,6 +7,7 @@ st.set_page_config(
 page = st.navigation([
     st.Page("pages/dashboard.py", title="Dashboard", icon=":material/monitoring:"),
     st.Page("pages/compare.py", title="Compare", icon=":material/compare_arrows:"),
+    st.Page("pages/fillups.py", title="Fill-up log", icon=":material/receipt_long:"),
 ], position="top")
 
 with st.container(horizontal_alignment="center"):

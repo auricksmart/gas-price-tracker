@@ -62,3 +62,17 @@ def comparison_chart(histories):
             alt.Tooltip("price:Q", title="Price / gal", format="$.3f"),
         ],
     ).properties(height=405).configure_view(stroke=None)
+
+
+def fuel_chart(data, field, title, number_format):
+    return alt.Chart(data).mark_line(color=TEAL, point=True, strokeWidth=2.5).encode(
+        x=alt.X("day:T", title="Fill-up date", axis=alt.Axis(tickCount=5, format="%b %d")),
+        y=alt.Y(f"{field}:Q", title=title, scale=alt.Scale(zero=False),
+                axis=alt.Axis(format=number_format)),
+        order=alt.Order("odometer:Q"),
+        tooltip=[
+            alt.Tooltip("day:T", title="Date", format="%b %d, %Y"),
+            alt.Tooltip("odometer:Q", title="Odometer", format=",.0f"),
+            alt.Tooltip(f"{field}:Q", title=title, format=number_format),
+        ],
+    ).properties(height=260).configure_view(stroke=None)

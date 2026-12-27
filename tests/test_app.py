@@ -117,3 +117,38 @@ def test_four_week_forecast_in_api_mode(api, monkeypatch):
     assert not app.exception
     assert any("$3.070/gal" in m.value for m in app.markdown)
     assert any("26 past forecasts" in m.value for m in app.markdown)
+
+
+def enter_receipt(app, gallons, price, odometer):
+    app.number_input[0].set_value(gallons)
+    app.number_input[1].set_value(price)
+    app.number_input[2].set_value(odometer)
+    app.button[0].click().run()
+    assert not app.exception
+
+
+def test_two_fillups_and_an_edit():
+    app = run_app().switch_page("pages/fillups.py").run()
+    assert not app.exception and not app.dataframe
+    enter_receipt(app, 12.0, 3.0, 1000)
+    assert app.metric[0].value == "$36.00"
+    assert app.metric[1].value == "—"
+    enter_receipt(app, 10.0, 3.3, 1300)
+    assert app.metric[1].value == "30.0"
+    assert app.metric[2].value == "$0.110"
+    app.segmented_control[0].set_value("MPG").run()
+    app.selectbox[0].select(2).run()
+    assert not app.exception
+    app.number_input[-1].set_value(1330)
+    app.button[1].click().run()
+    assert not app.exception and app.metric[1].value == "33.0"
+
+
+def test_demo_records_are_private_to_each_visitor(monkeypatch):
+    monkeypatch.setenv("PUBLIC_DEMO", "true")
+    alice = run_app().switch_page("pages/fillups.py").run()
+    enter_receipt(alice, 10.0, 2.5, 500)
+    bob = run_app().switch_page("pages/fillups.py").run()
+    assert not bob.exception and not bob.dataframe
+    assert alice.metric[0].value == "$25.00"
+    assert alice.session_state.private_dir.name != bob.session_state.private_dir.name

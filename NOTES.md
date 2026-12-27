@@ -23,3 +23,9 @@
 ## 5. Price estimate
 
 `forecast.py` uses Python's built-in linear regression to measure the slope across eight weeks. It adds that weekly slope to the latest price once for each week ahead. To check the method, the code hides newer prices, predicts a past week and compares the result with the actual report.
+
+## 6. Fill-up log
+
+`fuel_log.py` checks receipt dates and odometers, then saves the raw entries. Each time the log opens it recalculates totals in odometer order. The first full tank is the starting point. At the next full tank, miles divided by all gallons added gives MPG. Fuel spending over those same miles gives cost per mile.
+
+`pages/fillups.py` has the forms, receipt table and trends. `personal.py` gives each public demo session its own temporary database. Local use keeps receipts in the same SQLite file as the prices.
