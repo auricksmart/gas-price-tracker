@@ -13,7 +13,7 @@ Work from top to bottom. Check an item only after running it. Each numbered step
 ## Features in order
 
 - [x] 1. Fetch weekly prices, validate the response, handle errors, and cache with a unique SQLite upsert. Supply sample_data.csv and label sample mode.
-- [ ] 2. Build the themed dashboard with latest price, weekly change, 4- and 52-week averages, a history chart, and date controls.
+- [x] 2. Build the themed dashboard with latest price, weekly change, 4- and 52-week averages, a history chart, and date controls.
 - [ ] 3. Compare several supported areas on one chart.
 - [ ] 4. Explain a fill-up recommendation using the recent average and trend.
 - [ ] 5. Estimate prices 1 to 4 weeks ahead and explain the uncertainty.

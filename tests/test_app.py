@@ -9,14 +9,14 @@ def run_app():
 
 def test_no_key_uses_labeled_sample():
     app = run_app()
-    assert any("Sample data" in item.value for item in app.info)
+    assert any("Sample data" in item.value for item in app.caption)
 
 
 def test_dashboard_uses_mock_eia_and_caches(api, monkeypatch):
     monkeypatch.setenv("EIA_API_KEY", "test-only")
     app = run_app()
     assert not app.warning
-    assert all("Sample data" not in item.value for item in app.info)
+    assert all("Sample data" not in item.value for item in app.caption)
     app.run()
     api.assert_called_once()
 
@@ -27,3 +27,47 @@ def test_bad_key_shows_an_action(monkeypatch, api):
     app = run_app()
     assert "API key" in app.warning[0].value
     assert not app.exception
+
+
+def test_dashboard_area_and_time_filters():
+    app = run_app()
+    assert app.metric[0].value == "$2.800"
+    assert app.metric[1].value == "-1.9¢"
+    assert len(app.dataframe[0].value) == 52
+    app.selectbox[0].select("NUS").run()
+    assert app.metric[0].value != "$2.800"
+    app.segmented_control[0].set_value("13 weeks").run()
+    assert not app.exception
+    assert len(app.dataframe[0].value) == 13
+
+
+def test_api_dashboard_math(api, monkeypatch):
+    monkeypatch.setenv("EIA_API_KEY", "test-only")
+    app = run_app()
+    assert app.metric[0].value == "$3.050"
+    assert app.metric[1].value == "+0.5¢"
+    assert len(app.metric) >= 4
+
+
+def test_custom_range_can_be_incomplete_or_empty():
+    from datetime import date
+
+    app = run_app()
+    app.segmented_control[0].set_value("Custom").run()
+    start = date(2026, 11, 3)
+    app.date_input[0].set_value((start,)).run()
+    assert not app.exception and "end date" in app.info[0].value
+    app.date_input[0].set_value((start, date(2026, 11, 5))).run()
+    assert not app.exception and "no survey" in app.info[0].value
+    app.date_input[0].set_value((start, date(2026, 11, 25))).run()
+    assert len(app.dataframe[0].value) == 3
+    assert app.metric[0].value == "$2.800"
+
+
+def test_single_report_still_displays_a_price(api, monkeypatch):
+    monkeypatch.setenv("EIA_API_KEY", "test-only")
+    payload = api.return_value.json.return_value["response"]
+    payload.update(total="1", data=payload["data"][:1])
+    app = run_app()
+    assert app.metric[0].value == "$3.300"
+    assert all(m.value == "—" for m in list(app.metric)[1:4])

@@ -1,0 +1,42 @@
+import altair as alt
+
+TEAL = "#08766B"
+
+
+def week_axis(dates):
+    short = (dates.max() - dates.min()).days < 180
+    ticks = [dates.min()] if dates.min() == dates.max() else alt.Undefined
+    return alt.X(
+        "week:T", title="Week of survey",
+        axis=alt.Axis(format="%b %d" if short else "%b %Y", tickCount=6,
+                      values=ticks, labelOverlap=True, grid=False),
+    )
+
+
+def price_chart(series):
+    data = series.rename("price").rename_axis("week").reset_index()
+    low, high = series.min(), series.max()
+    margin = max(0.025, (high - low) * 0.12)
+    scale = alt.Scale(domain=[max(0, low - margin), high + margin], nice=False)
+    base = alt.Chart(data).encode(
+        x=week_axis(data.week),
+        y=alt.Y("price:Q", title="Regular gasoline ($/gal)", scale=scale,
+                axis=alt.Axis(format="$.2f", tickCount=5)),
+    )
+    fill = alt.Gradient(
+        gradient="linear", x1=0, x2=0, y1=0, y2=1,
+        stops=[alt.GradientStop(color="#B5E3D9", offset=0),
+               alt.GradientStop(color="#F8FCFB", offset=1)],
+    )
+    shade = base.mark_area(color=fill, clip=True).encode(y2=alt.datum(max(0, low - margin)))
+    line = base.mark_line(color=TEAL, strokeWidth=3, clip=True)
+    points = base.mark_circle(size=66, color=TEAL).encode(
+        tooltip=[
+            alt.Tooltip("week:T", title="Week of", format="%b %d, %Y"),
+            alt.Tooltip("price:Q", title="Price / gal", format="$.3f"),
+        ],
+        opacity=alt.condition(
+            alt.datum.week == alt.expr.toDate(data.week.max().isoformat()), alt.value(1), alt.value(0.15)
+        ),
+    )
+    return (shade + line + points).properties(height=290).configure_view(stroke=None)

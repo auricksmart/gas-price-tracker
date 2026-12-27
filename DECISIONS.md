@@ -18,3 +18,9 @@ I used the official [theme configuration](https://docs.streamlit.io/develop/api-
 - One call asks for the exact 29 series over the last 156 weeks. Even counting both endpoints gives at most 4,553 rows, below the 5,000-row limit. Older live weeks accumulate in SQLite. A refresh can pick up EIA corrections to an existing week.
 - Six hours between successful checks is enough for a weekly series. A failed attempt pauses automatic retries for 15 minutes. A manual retry is still available. Only fixed, safe error messages are saved because the request URL contains the key.
 - Pytest's normal system temp directory was inaccessible on this Windows installation. Tests use a dedicated, ignored `.pytest_tmp` folder and a fresh database per test. The network is blocked inside the suite. Streamlit AppTest executes the Python page, while a separate headless check verifies that the HTTP server starts and stops.
+
+## Dashboard
+
+- Start in Lower Atlantic to make the North Carolina example easy to find. Offer only areas present in the loaded data. Always label the survey date, units and sample status.
+- Both averages include the latest week. Display a dash if a needed observation is missing. Show the weekly change in cents per gallon, where a tenth of a cent corresponds to EIA's third decimal place.
+- Native wrapping metrics fit two across on a 390-pixel screen. Compact range buttons use `w` for weeks. A calendar handles arbitrary inclusive dates. The theme sets ink, teal, borders and built-in sans-serif fonts through TOML. A wide page with a capped inner width keeps charts readable on large monitors.

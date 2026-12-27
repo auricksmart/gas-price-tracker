@@ -3,3 +3,21 @@ gatherUsageStats = false
 
 [server]
 headless = true
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#08766B"
+backgroundColor = "#FCFDFC"
+secondaryBackgroundColor = "#EDF3F2"
+textColor = "#142F3C"
+borderColor = "#D4E1DF"
+showWidgetBorder = true
+baseRadius = "0.85rem"
+buttonRadius = "0.6rem"
+font = "sans-serif"
+headingFont = "sans-serif"
+headingFontSizes = ["2.25rem", "1.65rem", "1.25rem"]
+chartCategoricalColors = ["#08766B", "#345AA8", "#B45219", "#7F51A5", "#A53760", "#567329"]
