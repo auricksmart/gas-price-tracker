@@ -31,15 +31,29 @@ Work from top to bottom. Check an item only after running it. Each numbered step
 - [x] pytest passes without failures, including math, persistence and mocked alerts.
 - [x] streamlit run app.py starts and all pages run in sample and mocked API modes.
 - [x] Features 1-9 work. The optional map has a recorded outcome.
-- [ ] Only Python and configuration for the UI. No hand-written JavaScript, CSS, HTML or unsafe HTML.
-- [ ] No secrets in Git. .env.example, .gitignore and pinned requirements.txt are present.
+- [x] Only Python and configuration for the UI. No hand-written JavaScript, CSS, HTML or unsafe HTML.
+- [x] No secrets in Git. .env.example, .gitignore and pinned requirements.txt are present.
 - [x] README.md covers every requested topic.
-- [ ] PLAN.md, DECISIONS.md and NOTES.md are current.
-- [ ] Git history has a clean sequence of small feature commits.
-- [ ] Deliver a short report covering setup, tests and remaining personal steps.
+- [x] PLAN.md, DECISIONS.md and NOTES.md are current.
+- [x] Git history has a clean sequence of small feature commits.
+- [x] Deliver a short report covering setup, tests and remaining personal steps.
 
 ## Verification record
 
 Each feature commit followed a passing pytest run and an HTTP 200 / health check with a temporary headless server. The passing test counts after steps 1–10 were 26, 33, 36, 44, 52, 67, 71, 82, 86 and 95. The navigation and layout pass took the suite to 99.
 
 The six pages also ran in a real headless browser with sample data and with mocked EIA and Overpass responses. Checked desktop and phone widths, a tablet dashboard, receipt entry, date selection and all three downloads. Checked dry-run delivery with temporary saved targets and no email. A real key and SMTP credentials were intentionally not required. No Windows task was installed.
+
+## Release checks
+
+- [x] The final Windows test run passed 99 tests. The earlier clean install also passed 99 tests. Both environments passed pip check.
+- [x] The clean install started with `streamlit run app.py`. All six routes returned HTTP 200. Existing sample and mocked API browser checks cover the same application code.
+- [x] The active Git history and source passed the credential, personal email and prohibited UI code scans. The original private email was removed from commit metadata before publication.
+- [x] All eight pinned dependencies match imports. Verified the environment template, Windows line endings, ignore rules and archive exclusion.
+- [x] Checked the README topics, setup commands, AI assistance credit, local links, four PNG files and 15 external destinations.
+- [x] The portable ZIP contains only the 49 tracked files under one project folder. Checked its contents and CRCs. It excludes credentials, databases, caches, Git metadata and the virtual environment.
+- [x] Confirmed a clean Git working tree and checked the individual feature commits. Updated the decision log and interview notes.
+
+## Handoff
+
+All six pages are ready to run in sample mode. From the activated environment run `streamlit run app.py` or `pytest`. The README covers the optional EIA key, publishing to GitHub and Streamlit Community Cloud, and scheduling local alerts. Add your own name and project link before sharing the portfolio.
