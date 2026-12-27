@@ -8,11 +8,11 @@ Work from top to bottom. Check an item only after running it. Each numbered step
 - [x] Read the current EIA API v2 docs, confirm the weekly retail gasoline route, query, response, coverage and North Carolina.
 - [x] Read current Streamlit design guidance before building the UI and record the design choices.
 - [x] Create and activate .venv, pin dependencies, ignore local files, and supply a safe .env.example.
-- [ ] Set up a repeatable test and headless startup check. Use local sample data and mocked HTTP calls. Never require a real key.
+- [x] Set up a repeatable test and headless startup check. Use local sample data and mocked HTTP calls. Never require a real key.
 
 ## Features in order
 
-- [ ] 1. Fetch weekly prices, validate the response, handle errors, and cache with a unique SQLite upsert. Supply sample_data.csv and label sample mode.
+- [x] 1. Fetch weekly prices, validate the response, handle errors, and cache with a unique SQLite upsert. Supply sample_data.csv and label sample mode.
 - [ ] 2. Build the themed dashboard with latest price, weekly change, 4- and 52-week averages, a history chart, and date controls.
 - [ ] 3. Compare several supported areas on one chart.
 - [ ] 4. Explain a fill-up recommendation using the recent average and trend.

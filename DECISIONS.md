@@ -11,3 +11,10 @@ The table has 29 series for this grade. There is one national series, nine regio
 ## Streamlit research
 
 I used the official [theme configuration](https://docs.streamlit.io/develop/api-reference/configuration/config.toml), [columns](https://docs.streamlit.io/develop/api-reference/layout/st.columns), [containers](https://docs.streamlit.io/develop/api-reference/layout/st.container), [metric](https://docs.streamlit.io/develop/api-reference/data/st.metric), [Altair](https://docs.streamlit.io/develop/api-reference/charts/st.altair_chart) and [caching](https://docs.streamlit.io/develop/concepts/architecture/caching) guides. Their guidance favors shallow columns, content that wraps on small screens and explicit limits on shared data caches. The design uses native widgets, a small palette, readable units, stretch-width plots and short explanations beside the numbers. Private records stay out of Streamlit's shared cache.
+
+## Data and test boundaries
+
+- An EIA key is optional. The public workbook and bulk index were inaccessible during development, so the sample is deliberately fictional. A fixed seed and a seasonal curve give 156 weeks for every area. Run `python -m tools.make_sample` to reproduce the CSV. Sample rows never enter the live table.
+- One call asks for the exact 29 series over the last 156 weeks. Even counting both endpoints gives at most 4,553 rows, below the 5,000-row limit. Older live weeks accumulate in SQLite. A refresh can pick up EIA corrections to an existing week.
+- Six hours between successful checks is enough for a weekly series. A failed attempt pauses automatic retries for 15 minutes. A manual retry is still available. Only fixed, safe error messages are saved because the request URL contains the key.
+- Pytest's normal system temp directory was inaccessible on this Windows installation. Tests use a dedicated, ignored `.pytest_tmp` folder and a fresh database per test. The network is blocked inside the suite. Streamlit AppTest executes the Python page, while a separate headless check verifies that the HTTP server starts and stops.
