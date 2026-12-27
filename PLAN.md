@@ -6,8 +6,8 @@ Work from top to bottom. Check an item only after running it. Each numbered step
 
 - [x] Create this checklist first, start a local Git repository, and check the Windows tools.
 - [x] Read the current EIA API v2 docs, confirm the weekly retail gasoline route, query, response, coverage and North Carolina.
-- [ ] Read current Streamlit design guidance before building the UI and record the design choices.
-- [ ] Create and activate .venv, pin dependencies, ignore local files, and supply a safe .env.example.
+- [x] Read current Streamlit design guidance before building the UI and record the design choices.
+- [x] Create and activate .venv, pin dependencies, ignore local files, and supply a safe .env.example.
 - [ ] Set up a repeatable test and headless startup check. Use local sample data and mocked HTTP calls. Never require a real key.
 
 ## Features in order

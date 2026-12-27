@@ -1,0 +1,13 @@
+# Design decisions
+
+## What one price means
+
+The tracker uses U.S. regular gasoline, all formulations, at retail. Mixing grades or adding diesel would make side-by-side lines misleading. EIA surveys Monday prices including taxes and typically publishes on Tuesday. An observation date is the survey date. It represents an area average, so a nearby pump can differ.
+
+I checked the [v2 technical documentation](https://www.eia.gov/opendata/documentation.php), [weekly API browser](https://www.eia.gov/opendata/browser/petroleum/pri/gnd?data=value&facets=series&frequency=weekly&series=EMM_EPMR_PTE_SNY_DPG%3B), [regular price table and history links](https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epmr_pte_dpgal_w.htm) and [survey methodology](https://www.eia.gov/petroleum/gasdiesel/gas_proc-methods.php) on December 27, 2026. The GET route is `https://api.eia.gov/v2/petroleum/pri/gnd/data/`. It takes `api_key`, `frequency=weekly`, `data[0]=value`, series facets, date bounds and a period sort. The JSON rows in `response.data` include `period`, `duoarea`, `series`, `value` and `units`. Numeric values can be strings.
+
+The table has 29 series for this grade. There is one national series, nine regional entries, nine states and ten cities. The history links give the exact area codes, including R1Z for Lower Atlantic. North Carolina has no state entry here. The [EIA district definitions](https://www.eia.gov/petroleum/weekly/includes/padds.php) place it in Lower Atlantic (PADD 1C) with Florida, Georgia, South Carolina, Virginia and West Virginia. No station prices are scraped.
+
+## Streamlit research
+
+I used the official [theme configuration](https://docs.streamlit.io/develop/api-reference/configuration/config.toml), [columns](https://docs.streamlit.io/develop/api-reference/layout/st.columns), [containers](https://docs.streamlit.io/develop/api-reference/layout/st.container), [metric](https://docs.streamlit.io/develop/api-reference/data/st.metric), [Altair](https://docs.streamlit.io/develop/api-reference/charts/st.altair_chart) and [caching](https://docs.streamlit.io/develop/concepts/architecture/caching) guides. Their guidance favors shallow columns, content that wraps on small screens and explicit limits on shared data caches. The design uses native widgets, a small palette, readable units, stretch-width plots and short explanations beside the numbers. Private records stay out of Streamlit's shared cache.
