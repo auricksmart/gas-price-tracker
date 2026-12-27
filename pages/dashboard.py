@@ -3,6 +3,7 @@ import streamlit as st
 from analysis import area_history, average, is_stale, weekly_change
 from charts import price_chart
 from eia_client import AREAS
+from outlook import show_signal
 from settings import api_key
 from ui import about_prices, date_window, dollars, load_history, pick_area, price_note
 
@@ -23,7 +24,8 @@ with controls:
 history = area_history(frame, area)
 week = history.index[-1].date()
 change = weekly_change(history)
-if api_key() and is_stale(week):
+stale = bool(api_key()) and is_stale(week)
+if stale:
     st.warning("These prices may be out of date. Check the survey date before using them.")
 
 with st.container(gap="small"):
@@ -36,6 +38,10 @@ with st.container(gap="small"):
 
     if average(history, 52) is None:
         st.caption("A dash means there are too few consecutive reports for that figure.")
+
+if not stale:
+    with st.container(border=True):
+        show_signal(history)
 
 with st.container(border=True):
     window = date_window(history.index[0].date(), week)

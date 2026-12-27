@@ -47,3 +47,22 @@ def common_prices(histories):
     table["difference"] = latest - latest.min()
     table["tank"] = latest * 12
     return latest.name.date(), table
+
+
+def fill_signal(series):
+    recent = average(series, 4)
+    if recent is None:
+        return None
+
+    # Work in cents. Round off floating-point noise at the decision boundaries.
+    gap = round((float(series.iloc[-1]) - recent) * 100, 5)
+    trend = round(float(series.iloc[-1] - series.iloc[-3]) * 100, 5)
+    if gap <= -3:
+        advice = "A good time to fill up"
+    elif trend <= -2:
+        advice = "Consider waiting if you have fuel to spare"
+    elif trend >= 2:
+        advice = "Fill up soon if you’re due"
+    else:
+        advice = "Stick to your usual schedule"
+    return advice, gap, trend

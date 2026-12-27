@@ -15,3 +15,7 @@
 ## 3. Comparing areas
 
 `pages/compare.py` lines up series by survey date. Each column holds one area. The chart keeps the available dates, but the cost table uses the most recent row with a value in every selected column. Subtracting that row's minimum gives the per-gallon gap.
+
+## 4. Fill-up signal
+
+`fill_signal` compares the latest price with its four-week average, then looks at the two-week change. It returns plain advice and the two differences in cents. `outlook.py` puts the numbers and rule next to the advice so someone can check the reasoning.

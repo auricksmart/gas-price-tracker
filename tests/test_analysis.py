@@ -3,7 +3,7 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from analysis import area_history, average, is_stale, price_frame, weekly_change
+from analysis import area_history, average, fill_signal, is_stale, price_frame, weekly_change
 
 
 def test_weekly_summary_uses_full_calendar_windows():
@@ -49,3 +49,21 @@ def test_common_week_and_cost_use_the_same_survey():
     assert table.loc["R1Z", "tank"] == pytest.approx(35.88)
     assert table.loc["NUS", "difference"] == pytest.approx(0.11)
     assert common_prices(histories.tail(1)) is None
+
+
+@pytest.mark.parametrize("values, expected, gap, trend", [
+    ([3, 3, 3, 2.96], "A good time", -3, -4),
+    ([3, 3, 3, 2.98], "Consider waiting", -1.5, -2),
+    ([3, 3, 3, 3.02], "Fill up soon", 1.5, 2),
+    ([3, 3, 3, 3], "Stick to", 0, 0),
+    ([3, 3, 3, 2.99], "Stick to", -0.75, -1),
+])
+def test_fill_signal(values, expected, gap, trend):
+    message, difference, change = fill_signal(pd.Series(values))
+    assert message.startswith(expected)
+    assert (difference, change) == (gap, trend)
+
+
+def test_signal_requires_four_complete_weeks():
+    assert fill_signal(pd.Series([3, 3, 3])) is None
+    assert fill_signal(pd.Series([3.1, float("nan"), 3.1, 3.0])) is None

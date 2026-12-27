@@ -28,3 +28,7 @@ I used the official [theme configuration](https://docs.streamlit.io/develop/api-
 ## Comparing areas
 
 Limit the chart to six lines so colors stay distinguishable. A 12-gallon example makes the size of the price gap concrete. A missing survey can make one area's latest date older than another's, so the table uses a shared date in the selected window.
+
+## Fill-up guidance
+
+A price 3¢ or more below the four-week mean gets priority. Otherwise a two-week change of at least 2¢ in either direction drives the suggestion. These are small, illustrative cutoffs to avoid reacting to tiny movements. They are not estimated from past results. The app suppresses guidance for missing inputs and for live prices over ten days old, allowing for the weekly reporting delay.

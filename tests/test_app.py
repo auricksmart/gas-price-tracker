@@ -90,3 +90,20 @@ def test_comparison_in_api_mode(api, monkeypatch):
     assert not app.exception
     assert app.dataframe[0].value.iloc[0]["Area"] == "Gulf Coast"
     api.assert_called_once()
+
+
+def test_signal_uses_latest_week_even_on_a_short_chart():
+    app = run_app()
+    assert any("Good time to fill up" in item.value for item in app.subheader)
+    assert any("4-week average" in item.value for item in app.markdown)
+
+
+def test_old_api_data_does_not_offer_advice(api, monkeypatch):
+    from datetime import date, timedelta
+
+    monkeypatch.setenv("EIA_API_KEY", "test-only")
+    for row in api.return_value.json.return_value["response"]["data"]:
+        row["period"] = (date.fromisoformat(row["period"]) - timedelta(weeks=4)).isoformat()
+    app = run_app()
+    assert any("out of date" in item.value for item in app.warning)
+    assert all("Good time" not in item.value for item in app.subheader)
