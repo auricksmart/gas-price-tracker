@@ -15,3 +15,4 @@ htmlcov/
 .idea/
 *.log
 .pytest_tmp/
+gas-price-tracker*.zip
