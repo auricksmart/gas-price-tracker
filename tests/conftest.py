@@ -19,8 +19,11 @@ def offline(monkeypatch, tmp_path):
     monkeypatch.setattr(smtplib, "SMTP", unexpected_request)
     monkeypatch.setattr(smtplib, "SMTP_SSL", unexpected_request)
     monkeypatch.setenv("GAS_TRACKER_DB", str(tmp_path / "test.db"))
-    for name in ("EIA_API_KEY", "PUBLIC_DEMO", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "ALERT_TO"):
-        monkeypatch.delenv(name, raising=False)
+    # Isolate page-only test runs even if a developer has a real .env.
+    monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "1")
+    monkeypatch.setenv("SMTP_PORT", "587")
+    for name in ("EIA_API_KEY", "PUBLIC_DEMO", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "ALERT_TO"):
+        monkeypatch.setenv(name, "")
 
 
 @pytest.fixture

@@ -22,8 +22,8 @@ Work from top to bottom. Check an item only after running it. Each numbered step
 - [x] 8. Manage area targets. Check fresh prices in check_alerts.py and test SMTP without sending mail. Document Windows scheduling.
 - [x] 9. Export price history and fill-ups as CSV.
 - [x] 10. Evaluate a locations-only Overpass map after steps 1-9 pass. Add and test it if practical.
-- [ ] Evaluate useful portfolio extras and record the choices and verification.
-- [ ] Review wide and narrow layouts, offline messages and empty states.
+- [x] Evaluate useful portfolio extras and record the choices and verification.
+- [x] Review wide and narrow layouts, offline messages and empty states.
 - [ ] Write the README with background, EIA limitations, PowerShell setup, keys, tests, scheduling, screenshot slots, learning notes and deployment.
 
 ## Definition of done
@@ -37,3 +37,9 @@ Work from top to bottom. Check an item only after running it. Each numbered step
 - [ ] PLAN.md, DECISIONS.md and NOTES.md are current.
 - [ ] Git history has a clean sequence of small feature commits.
 - [ ] Deliver a short report covering setup, tests and remaining personal steps.
+
+## Verification record
+
+Each feature commit followed a passing pytest run and an HTTP 200 / health check with a temporary headless server. The passing test counts after steps 1–10 were 26, 33, 36, 44, 52, 67, 71, 82, 86 and 95. The navigation and layout pass took the suite to 99.
+
+The six pages also ran in a real headless browser with sample data and with mocked EIA and Overpass responses. Checked desktop and phone widths, a tablet dashboard, receipt entry, date selection and all three downloads. Checked dry-run delivery with temporary saved targets and no email. A real key and SMTP credentials were intentionally not required. No Windows task was installed.

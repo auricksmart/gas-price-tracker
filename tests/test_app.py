@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 from streamlit.testing.v1 import AppTest
 
 
@@ -50,8 +52,6 @@ def test_api_dashboard_math(api, monkeypatch):
 
 
 def test_custom_range_can_be_incomplete_or_empty():
-    from datetime import date
-
     app = run_app()
     app.segmented_control(key="price_range").set_value("Custom").run()
     start = date(2026, 11, 3)
@@ -100,8 +100,6 @@ def test_signal_uses_latest_week_even_on_a_short_chart():
 
 
 def test_old_api_data_does_not_offer_advice(api, monkeypatch):
-    from datetime import date, timedelta
-
     monkeypatch.setenv("EIA_API_KEY", "test-only")
     for row in api.return_value.json.return_value["response"]["data"]:
         row["period"] = (date.fromisoformat(row["period"]) - timedelta(weeks=4)).isoformat()
