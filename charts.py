@@ -40,3 +40,25 @@ def price_chart(series):
         ),
     )
     return (shade + line + points).properties(height=290).configure_view(stroke=None)
+
+
+def comparison_chart(histories):
+    data = histories.rename_axis("week").reset_index().melt(
+        id_vars="week", var_name="area", value_name="price"
+    )
+    return alt.Chart(data).mark_line(strokeWidth=2.6, point=len(histories) < 5).encode(
+        x=week_axis(data.week),
+        y=alt.Y(
+            "price:Q", title="Regular gasoline ($/gal)", scale=alt.Scale(zero=False),
+            axis=alt.Axis(format="$.2f", tickCount=5),
+        ),
+        color=alt.Color(
+            "area:N", title=None, sort=list(histories.columns),
+            legend=alt.Legend(orient="bottom", columns=1, labelLimit=235),
+        ),
+        tooltip=[
+            alt.Tooltip("area:N", title="Area"),
+            alt.Tooltip("week:T", title="Week of", format="%b %d, %Y"),
+            alt.Tooltip("price:Q", title="Price / gal", format="$.3f"),
+        ],
+    ).properties(height=405).configure_view(stroke=None)

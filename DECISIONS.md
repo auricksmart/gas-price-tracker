@@ -24,3 +24,7 @@ I used the official [theme configuration](https://docs.streamlit.io/develop/api-
 - Start in Lower Atlantic to make the North Carolina example easy to find. Offer only areas present in the loaded data. Always label the survey date, units and sample status.
 - Both averages include the latest week. Display a dash if a needed observation is missing. Show the weekly change in cents per gallon, where a tenth of a cent corresponds to EIA's third decimal place.
 - Native wrapping metrics fit two across on a 390-pixel screen. Compact range buttons use `w` for weeks. A calendar handles arbitrary inclusive dates. The theme sets ink, teal, borders and built-in sans-serif fonts through TOML. A wide page with a capped inner width keeps charts readable on large monitors.
+
+## Comparing areas
+
+Limit the chart to six lines so colors stay distinguishable. A 12-gallon example makes the size of the price gap concrete. A missing survey can make one area's latest date older than another's, so the table uses a shared date in the selected window.

@@ -71,3 +71,22 @@ def test_single_report_still_displays_a_price(api, monkeypatch):
     app = run_app()
     assert app.metric[0].value == "$3.300"
     assert all(m.value == "—" for m in list(app.metric)[1:4])
+
+
+def test_comparison_and_empty_selection():
+    app = run_app().switch_page("pages/compare.py").run()
+    assert not app.exception
+    assert len(app.dataframe[0].value) == 3
+    app.multiselect[0].set_value(["NUS"]).run()
+    assert "at least two" in app.info[0].value
+    app.multiselect[0].set_value(["SCA", "STX"]).run()
+    assert not app.exception
+    assert set(app.dataframe[0].value.Area) == {"California", "Texas"}
+
+
+def test_comparison_in_api_mode(api, monkeypatch):
+    monkeypatch.setenv("EIA_API_KEY", "test-only")
+    app = run_app().switch_page("pages/compare.py").run()
+    assert not app.exception
+    assert app.dataframe[0].value.iloc[0]["Area"] == "Gulf Coast"
+    api.assert_called_once()

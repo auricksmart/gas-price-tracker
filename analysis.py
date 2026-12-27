@@ -31,3 +31,19 @@ def weekly_change(series):
 def is_stale(week, today=None):
     days = ((today or date.today()) - week).days
     return days < 0 or days > 10
+
+
+def comparison(frame, areas):
+    histories = {area: area_history(frame, area) for area in areas}
+    return pd.concat(histories, axis=1).sort_index()
+
+
+def common_prices(histories):
+    shared = histories.dropna()
+    if shared.empty:
+        return None
+    latest = shared.iloc[-1].sort_values()
+    table = latest.rename("price").to_frame()
+    table["difference"] = latest - latest.min()
+    table["tank"] = latest * 12
+    return latest.name.date(), table

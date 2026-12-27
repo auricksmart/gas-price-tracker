@@ -11,3 +11,7 @@
 `app.py` sets the theme and navigation. `ui.py` holds the reusable Streamlit controls and caches the public sample. `analysis.py` turns the selected area's reports into a weekly series. A missed report leaves a gap. Average and change calculations require a complete window.
 
 `pages/dashboard.py` computes the headline numbers before narrowing the dates for the plot and table. `charts.py` uses Altair so each point has a date and a price on hover. Changing the chart window leaves the latest reading alone.
+
+## 3. Comparing areas
+
+`pages/compare.py` lines up series by survey date. Each column holds one area. The chart keeps the available dates, but the cost table uses the most recent row with a value in every selected column. Subtracting that row's minimum gives the per-gallon gap.

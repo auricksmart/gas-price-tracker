@@ -33,3 +33,19 @@ def test_staleness_includes_a_short_release_delay():
     assert not is_stale(ref, date(2026, 12, 31))
     assert is_stale(ref, date(2027, 1, 1))
     assert is_stale(ref, date(2026, 12, 20))
+
+
+def test_common_week_and_cost_use_the_same_survey():
+    from analysis import common_prices, comparison
+
+    frame = price_frame([
+        ("NUS", "2025-01-20", 3.20), ("R1Z", "2025-01-13", 2.99),
+        ("NUS", "2025-01-13", 3.10),
+    ])
+    histories = comparison(frame, ["NUS", "R1Z"])
+    day, table = common_prices(histories)
+    assert day == date(2025, 1, 13)
+    assert list(table.index) == ["R1Z", "NUS"]
+    assert table.loc["R1Z", "tank"] == pytest.approx(35.88)
+    assert table.loc["NUS", "difference"] == pytest.approx(0.11)
+    assert common_prices(histories.tail(1)) is None
