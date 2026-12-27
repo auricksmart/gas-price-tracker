@@ -126,3 +126,9 @@ Additional screenshot placeholders for a live portfolio
 - Saving raw receipts makes correcting an old odometer reading simpler. The app can recompute every affected interval.
 
 [Interview notes](NOTES.md) · [Design decisions and sources](DECISIONS.md) · [Build checklist](PLAN.md)
+
+## Project credit
+
+I built this project with AI assistance from OpenAI Codex and reviewed the code and results.
+
+**Author** · _Your name_  ·  **Project link** · _Your GitHub or deployed app URL_
