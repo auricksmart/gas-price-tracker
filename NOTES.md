@@ -47,3 +47,9 @@ The checker records the survey week after a successful send. A second run for th
 ## 10. Station map
 
 `stations.py` gets the ZIP center offline. A small Overpass query looks for OpenStreetMap fuel nodes, ways and relations. Ways and relations use the center supplied by Overpass. Sorting by straight-line distance puts nearby entries first. `pages/map.py` plots labeled PyDeck markers through Streamlit and links each table row to the source map.
+
+## Testing and sharing
+
+The navigation tests cover all six pages with four different price sources or conditions. They check sample data, a successful simulated API reply, a first visit without internet and a failed refresh with saved prices. A fake mail server verifies delivery behavior without sending messages.
+
+The ZIP comes from a committed Git snapshot. It includes the program, tests, sample history, setup guide and screenshots. The recipient creates a new virtual environment. Local databases and credentials stay on the original computer.

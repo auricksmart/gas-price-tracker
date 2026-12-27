@@ -62,3 +62,10 @@ Write UTF-8 with a byte order mark for Windows spreadsheet compatibility. Use IS
 After the nine required features passed, I chose a ZIP search instead of automatic location detection. [zipcodes](https://pypi.org/project/zipcodes/) includes coordinates from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No geocoder receives the ZIP. A search sends its approximate center and radius to the [Private.coffee Overpass instance](https://overpass.private.coffee/), whose operator explicitly permits applications.
 
 The [Overpass query](https://wiki.openstreetmap.org/wiki/Overpass_API/Overpass_QL) uses `amenity=fuel` and a radius of up to five miles. Requests are user-initiated and cached for one hour per session. Results show locations and straight-line distances only. The [OpenStreetMap credit](https://www.openstreetmap.org/copyright) is visible alongside the [native Streamlit PyDeck chart](https://docs.streamlit.io/develop/api-reference/charts/st.pydeck_chart), which loads CARTO tiles. Tests use fake Overpass responses. No third-party search is needed at startup.
+
+## Packaging and publication
+
+- Keep Python source, Markdown and configuration in LF format on Windows and Linux. Git treats PNG screenshots as binary. The existing PowerShell commands work with these settings.
+- Build `gas-price-tracker.zip` with `git archive` in the parent folder. Only committed files belong in the download. The ignore rule also covers local copies. Keep the local repository for GitHub so the feature history travels with the code.
+- Before publication, the unpublished commits were rebuilt with a project-only email placeholder because the original Git identity exposed a personal address. File trees, author names, dates and messages were checked against the original. Global Git settings were left alone. Use a GitHub-provided private commit email for account attribution if desired.
+- The final cleanup changed documentation, packaging and Git metadata only. The earlier clean install, browser checks and screenshots remain applicable. The offline test suite was run once more from the existing virtual environment.
