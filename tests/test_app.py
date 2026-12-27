@@ -36,7 +36,7 @@ def test_dashboard_area_and_time_filters():
     assert len(app.dataframe[0].value) == 52
     app.selectbox[0].select("NUS").run()
     assert app.metric[0].value != "$2.800"
-    app.segmented_control[0].set_value("13 weeks").run()
+    app.segmented_control(key="price_range").set_value("13 weeks").run()
     assert not app.exception
     assert len(app.dataframe[0].value) == 13
 
@@ -53,7 +53,7 @@ def test_custom_range_can_be_incomplete_or_empty():
     from datetime import date
 
     app = run_app()
-    app.segmented_control[0].set_value("Custom").run()
+    app.segmented_control(key="price_range").set_value("Custom").run()
     start = date(2026, 11, 3)
     app.date_input[0].set_value((start,)).run()
     assert not app.exception and "end date" in app.info[0].value
@@ -94,6 +94,7 @@ def test_comparison_in_api_mode(api, monkeypatch):
 
 def test_signal_uses_latest_week_even_on_a_short_chart():
     app = run_app()
+    app.segmented_control(key="price_range").set_value("13 weeks").run()
     assert any("Good time to fill up" in item.value for item in app.subheader)
     assert any("4-week average" in item.value for item in app.markdown)
 
@@ -107,3 +108,12 @@ def test_old_api_data_does_not_offer_advice(api, monkeypatch):
     app = run_app()
     assert any("out of date" in item.value for item in app.warning)
     assert all("Good time" not in item.value for item in app.subheader)
+
+
+def test_four_week_forecast_in_api_mode(api, monkeypatch):
+    monkeypatch.setenv("EIA_API_KEY", "test-only")
+    app = run_app()
+    app.segmented_control(key="ahead").set_value(4).run()
+    assert not app.exception
+    assert any("$3.070/gal" in m.value for m in app.markdown)
+    assert any("26 past forecasts" in m.value for m in app.markdown)

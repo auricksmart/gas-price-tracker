@@ -80,7 +80,7 @@ def date_window(first, last, title="Price history"):
     with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
         st.subheader(title, width="content")
         choice = st.segmented_control(
-            "History range", periods.keys(), default="52 weeks", required=True,
+            "History range", periods.keys(), default="52 weeks", required=True, key="price_range",
             format_func=lambda name: name.replace(" weeks", "w"),
             label_visibility="collapsed", wrap=True,
         )

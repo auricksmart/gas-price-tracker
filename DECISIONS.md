@@ -32,3 +32,7 @@ Limit the chart to six lines so colors stay distinguishable. A 12-gallon example
 ## Fill-up guidance
 
 A price 3¢ or more below the four-week mean gets priority. Otherwise a two-week change of at least 2¢ in either direction drives the suggestion. These are small, illustrative cutoffs to avoid reacting to tiny movements. They are not estimated from past results. The app suppresses guidance for missing inputs and for live prices over ten days old, allowing for the weekly reporting delay.
+
+## Forecast and extra accuracy check
+
+The estimate starts at the latest price, so a fitted intercept does not introduce a jump at week zero. Eight weeks smooth some noise while keeping the calculation easy to reproduce. Stop at four weeks and withhold nonpositive estimates. The walk-forward check compares mean absolute errors with a no-change baseline over up to 26 target weeks. Both methods use the same dates. A simple model can lose to that baseline. Sample-mode results describe fictional data only.

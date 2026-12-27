@@ -19,3 +19,7 @@
 ## 4. Fill-up signal
 
 `fill_signal` compares the latest price with its four-week average, then looks at the two-week change. It returns plain advice and the two differences in cents. `outlook.py` puts the numbers and rule next to the advice so someone can check the reasoning.
+
+## 5. Price estimate
+
+`forecast.py` uses Python's built-in linear regression to measure the slope across eight weeks. It adds that weekly slope to the latest price once for each week ahead. To check the method, the code hides newer prices, predicts a past week and compares the result with the actual report.

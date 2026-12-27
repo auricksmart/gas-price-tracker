@@ -3,7 +3,7 @@ import streamlit as st
 from analysis import area_history, average, is_stale, weekly_change
 from charts import price_chart
 from eia_client import AREAS
-from outlook import show_signal
+from outlook import show_forecast, show_signal
 from settings import api_key
 from ui import about_prices, date_window, dollars, load_history, pick_area, price_note
 
@@ -40,8 +40,11 @@ with st.container(gap="small"):
         st.caption("A dash means there are too few consecutive reports for that figure.")
 
 if not stale:
-    with st.container(border=True):
+    signal, forecast = st.columns(2, border=True)
+    with signal:
         show_signal(history)
+    with forecast:
+        show_forecast(history)
 
 with st.container(border=True):
     window = date_window(history.index[0].date(), week)

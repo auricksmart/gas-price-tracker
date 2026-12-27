@@ -16,7 +16,7 @@ Work from top to bottom. Check an item only after running it. Each numbered step
 - [x] 2. Build the themed dashboard with latest price, weekly change, 4- and 52-week averages, a history chart, and date controls.
 - [x] 3. Compare several supported areas on one chart.
 - [x] 4. Explain a fill-up recommendation using the recent average and trend.
-- [ ] 5. Estimate prices 1 to 4 weeks ahead and explain the uncertainty.
+- [x] 5. Estimate prices 1 to 4 weeks ahead and explain the uncertainty.
 - [ ] 6. Save fill-ups with date, gallons, unit price and odometer. Show costs, MPG and cost per mile over time.
 - [ ] 7. Calculate trip fuel cost from distance, efficiency and the current price.
 - [ ] 8. Manage area targets. Check fresh prices in check_alerts.py and test SMTP without sending mail. Document Windows scheduling.
