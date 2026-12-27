@@ -1,4 +1,5 @@
 from datetime import date
+from math import isfinite
 
 import pandas as pd
 
@@ -66,3 +67,9 @@ def fill_signal(series):
     else:
         advice = "Stick to your usual schedule"
     return advice, gap, trend
+
+
+def trip_cost(miles, mpg, price):
+    if not all(isfinite(n) for n in (miles, mpg, price)) or miles < 0 or mpg <= 0 or price <= 0:
+        raise ValueError("Enter a nonnegative distance and positive MPG and price.")
+    return miles / mpg * price

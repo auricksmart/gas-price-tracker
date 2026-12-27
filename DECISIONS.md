@@ -42,3 +42,7 @@ The estimate starts at the latest price, so a fitted intercept does not introduc
 - One log represents one vehicle. Increasing odometers allow backdated entries and several stops on one day. Allow edits and confirmed removal so a typo can be fixed. A partial tank counts toward the next completed interval. Overall MPG is total eligible miles divided by total eligible gallons. Unfinished intervals affect total spending only.
 - Each receipt cost is rounded to cents with decimal half-up rounding. Unit prices keep three decimal places.
 - Local SQLite is intended for a single household or student. A public portfolio needs separation between visitors. `PUBLIC_DEMO=true` isolates personal tables in temporary per-session files. Export any records you need before leaving.
+
+## Trip estimates
+
+Show fuel only. A traveler split and the cost of a 10¢ price increase turn the estimate into a planning tool. Manual pricing keeps it usable if the first live request fails. Logged fuel economy is opt-in because a trip may use another car.

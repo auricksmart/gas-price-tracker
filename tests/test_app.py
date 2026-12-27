@@ -152,3 +152,40 @@ def test_demo_records_are_private_to_each_visitor(monkeypatch):
     assert not bob.exception and not bob.dataframe
     assert alice.metric[0].value == "$25.00"
     assert alice.session_state.private_dir.name != bob.session_state.private_dir.name
+
+
+def test_trip_return_split_and_price_override():
+    app = run_app().switch_page("pages/trip.py").run()
+    assert not app.exception
+    assert app.metric[0].value == "$12.00"
+    app.number_input[0].set_value(150.0)
+    app.number_input[1].set_value(30.0)
+    app.number_input[2].set_value(4)
+    app.toggle[-1].set_value(True).run()
+    assert app.metric[0].value == "$28.00"
+    assert app.metric[2].value == "$7.00"
+    app.toggle[0].set_value(True).run()
+    app.number_input[0].set_value(3.20).run()
+    assert app.metric[0].value == "$32.00"
+
+
+def test_trip_can_use_logged_mpg_in_api_mode(api, monkeypatch):
+    monkeypatch.setenv("EIA_API_KEY", "test-only")
+    app = run_app().switch_page("pages/fillups.py").run()
+    enter_receipt(app, 10.0, 3.0, 100)
+    enter_receipt(app, 10.0, 3.0, 400)
+    app.switch_page("pages/trip.py").run()
+    app.toggle[1].set_value(True).run()
+    assert not app.exception
+    assert app.metric[0].value == "$12.20"
+    assert app.metric[1].value == "4.00"
+
+
+def test_trip_works_without_saved_prices(api, monkeypatch):
+    monkeypatch.setenv("EIA_API_KEY", "test-only")
+    api.return_value.status_code = 429
+    app = run_app().switch_page("pages/trip.py").run()
+    assert not app.exception
+    assert not app.metric
+    app.number_input[0].set_value(3.50).run()
+    assert app.metric[0].value == "$15.00"

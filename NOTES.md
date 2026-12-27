@@ -29,3 +29,7 @@
 `fuel_log.py` checks receipt dates and odometers, then saves the raw entries. Each time the log opens it recalculates totals in odometer order. The first full tank is the starting point. At the next full tank, miles divided by all gallons added gives MPG. Fuel spending over those same miles gives cost per mile.
 
 `pages/fillups.py` has the forms, receipt table and trends. `personal.py` gives each public demo session its own temporary database. Local use keeps receipts in the same SQLite file as the prices.
+
+## 7. Trip cost
+
+`pages/trip.py` chooses an area average or a pump price. It can reuse the log's weighted MPG. Divide total miles by MPG to get gallons, then multiply by the price per gallon. A switch doubles one-way miles for a return trip.

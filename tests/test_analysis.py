@@ -67,3 +67,13 @@ def test_fill_signal(values, expected, gap, trend):
 def test_signal_requires_four_complete_weeks():
     assert fill_signal(pd.Series([3, 3, 3])) is None
     assert fill_signal(pd.Series([3.1, float("nan"), 3.1, 3.0])) is None
+
+
+def test_trip_math_and_invalid_inputs():
+    from analysis import trip_cost
+
+    assert trip_cost(300, 30, 3.299) == pytest.approx(32.99)
+    assert trip_cost(0, 20, 4.00) == 0
+    for inputs in [(-1, 30, 3), (30, 0, 3), (2, 30, 0), (float("inf"), 30, 3)]:
+        with pytest.raises(ValueError):
+            trip_cost(*inputs)
