@@ -1,4 +1,7 @@
+from math import log2
+
 import pandas as pd
+import pydeck as pdk
 import streamlit as st
 
 from stations import StationError, nearby_stations, zip_center
@@ -46,9 +49,21 @@ st.caption(
     f"{len(results)} locations. Distances are straight lines from the ZIP center. "
     "OpenStreetMap coverage may be incomplete."
 )
-markers = stations[["latitude", "longitude"]].assign(color="#08766B")
-markers.loc[len(markers)] = [lat, lon, "#CA5316"]
-st.map(markers, size=radius * 45, color="color", height=380, width="stretch")
+markers = [
+    {"latitude": s["latitude"], "longitude": s["longitude"], "color": [8, 118, 107],
+     "label": f"{s['name']} · {s['miles']:.2f} mi"}
+    for s in results
+]
+markers.append({"latitude": lat, "longitude": lon, "color": [202, 83, 22], "label": "ZIP center"})
+layer = pdk.Layer(
+    "ScatterplotLayer", data=markers, get_position=["longitude", "latitude"],
+    get_fill_color="color", radius_min_pixels=7, radius_max_pixels=8, pickable=True,
+    stroked=True, get_line_color=[255, 255, 255], line_width_min_pixels=1,
+)
+# Doubling the radius takes one step back on the map.
+view = pdk.ViewState(latitude=lat, longitude=lon, zoom=12 - log2(radius))
+deck = pdk.Deck(layers=[layer], initial_view_state=view, map_style=None, tooltip={"text": "{label}"})
+st.pydeck_chart(deck, height=380, width="stretch", alt=f"Fuel stations near {city}")
 st.caption(
     "Teal marks fuel stations. Orange marks the ZIP center. "
     "[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · "

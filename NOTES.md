@@ -46,4 +46,4 @@ The checker records the survey week after a successful send. A second run for th
 
 ## 10. Station map
 
-`stations.py` gets the ZIP center offline. A small Overpass query looks for OpenStreetMap fuel nodes, ways and relations. Ways and relations use the center supplied by Overpass. Sorting by straight-line distance puts nearby entries first. `pages/map.py` plots native Streamlit markers and links each table row to the source map.
+`stations.py` gets the ZIP center offline. A small Overpass query looks for OpenStreetMap fuel nodes, ways and relations. Ways and relations use the center supplied by Overpass. Sorting by straight-line distance puts nearby entries first. `pages/map.py` plots labeled PyDeck markers through Streamlit and links each table row to the source map.
