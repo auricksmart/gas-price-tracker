@@ -39,3 +39,7 @@
 `pages/targets.py` saves a threshold for each area. `check_alerts.py` fetches a new report each time and skips areas absent from the newest week. `alerts.py` keeps the matching rule, message text and SMTP call separate. The test suite replaces SMTP with a fake. A dry run only previews matches.
 
 The checker records the survey week after a successful send. A second run for that week does not resend the same alert. If the mail server rejects the login, the database transaction rolls back.
+
+## 9. CSV downloads
+
+`exports.py` reshapes selected areas to one row per reported week and area. Rows carry an area code, name, unit price and source. The receipt export keeps amounts and calculated mileage but drops internal SQLite IDs. The buttons download directly in the browser.

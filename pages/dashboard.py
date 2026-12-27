@@ -5,7 +5,7 @@ from charts import price_chart
 from eia_client import AREAS
 from outlook import show_forecast, show_signal
 from settings import api_key
-from ui import about_prices, date_window, dollars, load_history, pick_area, price_note
+from ui import about_prices, date_window, dollars, download_prices, load_history, pick_area, price_note
 
 frame = load_history()
 heading, controls = st.columns([2, 1], vertical_alignment="center")
@@ -66,6 +66,8 @@ with st.container(border=True):
                     },
                     hide_index=True, width="stretch",
                 )
-            st.caption(f"{shown.count()} reports  ·  Low {dollars(shown.min())}  ·  High {dollars(shown.max())}")
+            with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+                st.caption(f"{shown.count()} reports  ·  Low {dollars(shown.min())}  ·  High {dollars(shown.max())}")
+                download_prices(shown.to_frame(area))
 
 about_prices()

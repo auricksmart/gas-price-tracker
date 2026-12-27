@@ -20,7 +20,7 @@ Work from top to bottom. Check an item only after running it. Each numbered step
 - [x] 6. Save fill-ups with date, gallons, unit price and odometer. Show costs, MPG and cost per mile over time.
 - [x] 7. Calculate trip fuel cost from distance, efficiency and the current price.
 - [x] 8. Manage area targets. Check fresh prices in check_alerts.py and test SMTP without sending mail. Document Windows scheduling.
-- [ ] 9. Export price history and fill-ups as CSV.
+- [x] 9. Export price history and fill-ups as CSV.
 - [ ] 10. Evaluate a locations-only Overpass map after steps 1-9 pass. Add and test it if practical.
 - [ ] Evaluate useful portfolio extras and record the choices and verification.
 - [ ] Review wide and narrow layouts, offline messages and empty states.

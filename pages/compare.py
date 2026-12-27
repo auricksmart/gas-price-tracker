@@ -3,7 +3,7 @@ import streamlit as st
 from analysis import common_prices, comparison
 from charts import comparison_chart
 from eia_client import AREAS
-from ui import about_prices, available_areas, date_window, load_history, price_note
+from ui import about_prices, available_areas, date_window, download_prices, load_history, price_note
 
 
 def show_comparison(histories):
@@ -16,8 +16,10 @@ def show_comparison(histories):
         st.info("No surveys fall within these dates. Try a longer interval.")
         return
 
-    st.altair_chart(comparison_chart(shown), width="stretch")
-    result = common_prices(shown)
+    named = shown.rename(columns=AREAS)
+    st.altair_chart(comparison_chart(named), width="stretch")
+    download_prices(shown)
+    result = common_prices(named)
     if result is None:
         st.info("The areas don't share a survey week in this range.")
         return
@@ -58,6 +60,6 @@ if len(selected) < 2:
     st.info("Select at least two areas to see their prices together.")
 else:
     with st.container(border=True):
-        show_comparison(comparison(frame, selected).rename(columns=AREAS))
+        show_comparison(comparison(frame, selected))
 
 about_prices()

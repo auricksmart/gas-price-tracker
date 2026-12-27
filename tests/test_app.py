@@ -211,3 +211,14 @@ def test_alerts_page_displays_mock_price(monkeypatch, api):
     app = run_app().switch_page("pages/targets.py").run()
     assert not app.exception
     assert any("$3.050/gal" in line.value for line in app.caption)
+
+
+def test_downloads_appear_only_with_records():
+    app = run_app()
+    assert app.download_button[0].label == "Download prices CSV"
+    app.switch_page("pages/compare.py").run()
+    assert app.download_button[0].label == "Download prices CSV"
+    app.switch_page("pages/fillups.py").run()
+    assert not app.download_button
+    enter_receipt(app, 10.6, 3.5, 250)
+    assert app.download_button[0].label == "Download fill-ups CSV"

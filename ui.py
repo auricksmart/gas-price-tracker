@@ -8,6 +8,7 @@ import streamlit as st
 from analysis import price_frame
 from database import connect
 from eia_client import AREAS
+from exports import prices_csv
 from prices import live_prices, sample_prices
 from settings import api_key, db_path
 
@@ -100,3 +101,14 @@ def date_window(first, last, title="Price history"):
 
 def dollars(value):
     return "—" if value is None else f"${value:.3f}"
+
+
+def download_prices(histories):
+    sample = not api_key()
+    prefix = "sample" if sample else "eia"
+    st.download_button(
+        "Download prices CSV", prices_csv(histories, sample),
+        file_name=f"{prefix}_prices_{histories.index.max():%Y-%m-%d}.csv",
+        mime="text/csv", icon=":material/download:", on_click="ignore",
+        help="Exports the selected areas and dates. Choose All for the full available history.",
+    )

@@ -5,6 +5,7 @@ import streamlit as st
 
 from charts import fuel_chart
 from database import connect
+from exports import fillups_csv
 from fuel_log import fill_history, overall_efficiency, remove_fill, save_fill
 from personal import personal_path
 from settings import public_demo
@@ -56,6 +57,10 @@ def show_log(log):
                 "miles": "Miles", "mpg": st.column_config.NumberColumn("MPG", format="%.1f"),
                 "per_mile": st.column_config.NumberColumn("$/mi", format="$%.3f"),
             },
+        )
+        st.download_button(
+            "Download fill-ups CSV", fillups_csv(log), file_name="fillups.csv",
+            mime="text/csv", icon=":material/download:", on_click="ignore",
         )
     with trends:
         fields = {
