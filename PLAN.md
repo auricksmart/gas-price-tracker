@@ -24,16 +24,16 @@ Work from top to bottom. Check an item only after running it. Each numbered step
 - [x] 10. Evaluate a locations-only Overpass map after steps 1-9 pass. Add and test it if practical.
 - [x] Evaluate useful portfolio extras and record the choices and verification.
 - [x] Review wide and narrow layouts, offline messages and empty states.
-- [ ] Write the README with background, EIA limitations, PowerShell setup, keys, tests, scheduling, screenshot slots, learning notes and deployment.
+- [x] Write the README with background, EIA limitations, PowerShell setup, keys, tests, scheduling, screenshot slots, learning notes and deployment.
 
 ## Definition of done
 
-- [ ] pytest passes without failures, including math, persistence and mocked alerts.
-- [ ] streamlit run app.py starts and all pages run in sample and mocked API modes.
+- [x] pytest passes without failures, including math, persistence and mocked alerts.
+- [x] streamlit run app.py starts and all pages run in sample and mocked API modes.
 - [x] Features 1-9 work. The optional map has a recorded outcome.
 - [ ] Only Python and configuration for the UI. No hand-written JavaScript, CSS, HTML or unsafe HTML.
 - [ ] No secrets in Git. .env.example, .gitignore and pinned requirements.txt are present.
-- [ ] README.md covers every requested topic.
+- [x] README.md covers every requested topic.
 - [ ] PLAN.md, DECISIONS.md and NOTES.md are current.
 - [ ] Git history has a clean sequence of small feature commits.
 - [ ] Deliver a short report covering setup, tests and remaining personal steps.
