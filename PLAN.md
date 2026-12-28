@@ -11,13 +11,13 @@ I started with weekly gas prices and added receipts because a price per gallon o
 | Alerts | Has a fresh weekly report reached my target, and have I already received an email for it? |
 | Station map | Where are nearby stations, and how far are they from the center of a ZIP code? |
 
-## Before sharing a release
+## Release checks
 
 - Run `python tools/verify.py` for the offline tests and local server health check.
 - Open the public entry point with `streamlit run streamlit_app.py`. Confirm the dashboard identifies sample data, that the receipt example gives 30 MPG and that a second session has an empty log and alert list.
 - Check the personal entry point separately. With a local key, verify the EIA badge, a fresh request and the manual refresh. Without a key, verify the sample label.
 - Inspect the staged files, commit metadata and history for credentials and personal data. Keep local settings, databases and environments out of Git.
-- Verify the public links, screenshot paths and CSV source labels.
+- Verify the [public demo](https://auricksmart-gas-prices.streamlit.app/), screenshot paths and CSV source labels.
 
 ## Limits I would revisit
 

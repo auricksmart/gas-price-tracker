@@ -2,9 +2,9 @@
 
 A 19¢ difference sounds small at the pump. On a 12-gallon fill-up, it’s $2.28. I built this tracker to put weekly price changes in dollars and see how much my car’s fuel economy matters on a trip.
 
-**[How it works](NOTES.md)** · [Design decisions](DECISIONS.md) · [Tests](tests) · [Run locally](#run-it-on-windows)
+**[Open the live demo](https://auricksmart-gas-prices.streamlit.app/)** · [How it works](NOTES.md) · [Design decisions](DECISIONS.md) · [Tests](tests) · [Run locally](#run-it-on-windows)
 
-![Dashboard showing Lower Atlantic sample prices, a year of history and a one-week estimate](docs/screenshots/dashboard.png)
+[![Dashboard showing Lower Atlantic sample prices, a year of history and a one-week estimate](docs/screenshots/dashboard.png)](https://auricksmart-gas-prices.streamlit.app/)
 
 ## Try it with the sample data
 
@@ -13,7 +13,8 @@ The public demo uses fictional prices for 29 U.S. areas. You can try all six pag
 - **Compare areas.** Choose Lower Atlantic and Gulf Coast. The last sample week shows `$2.800` and `$2.610` per gallon. Change the date range to see where the gap was widest.
 - **Fill-up log.** Click **Try example receipts** in the demo. One of the three stops was a partial fill. The car traveled 300 miles on 10 gallons, so the log shows 30 MPG.
 - **Trip cost.** Turn on **Use my logged fuel economy**. A 120-mile drive at 30 MPG takes 4 gallons. At `$2.80` per gallon, it costs `$11.20`. Try a round trip or split it with a passenger.
-- **Price alerts** lets you try a target without sending an email. **Stations** finds nearby fuel stops by ZIP code. The map shows locations only.
+- **Price alerts.** Set a target and check whether the latest sample price qualifies. Email is disabled in the demo.
+- **Stations.** View the one-mile Raleigh example or search a U.S. ZIP code. Live searches use OpenStreetMap and depend on the availability of its Overpass service. The map shows locations only.
 
 ## What I learned
 
