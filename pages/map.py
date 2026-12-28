@@ -4,7 +4,8 @@ import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
-from stations import StationError, nearby_stations, zip_center
+from settings import public_demo
+from stations import StationError, nearby_stations, raleigh_example, zip_center
 
 
 @st.cache_data(ttl="1h", max_entries=5, scope="session", show_spinner=False)
@@ -20,24 +21,39 @@ with st.container():
         "Private.coffee’s Overpass service. Map tiles load from CARTO."
     )
 
+demo = public_demo()
 with st.form("station_search"):
     with st.container(horizontal=True, vertical_alignment="bottom"):
-        code = st.text_input("U.S. ZIP code", placeholder="Example 27601", max_chars=5)
-        radius = st.selectbox("Search radius", [1, 2, 3, 5], index=1,
+        code = st.text_input("U.S. ZIP code", value="27601" if demo else "", placeholder="Example 27601", max_chars=5)
+        radius = st.selectbox("Search radius", [1, 2, 3, 5], index=0 if demo else 1,
                               format_func=lambda n: "1 mile" if n == 1 else f"{n} miles")
         submitted = st.form_submit_button("Search", icon=":material/search:", type="primary")
 
-if not submitted:
+if not submitted and not demo:
     st.info("Enter a ZIP code to search. You can try 27601 for Raleigh, North Carolina.")
     st.stop()
 
-try:
+# The opening demo is self-contained. A live lookup only follows a form submission.
+example = not submitted
+if submitted:
+    try:
+        city, lat, lon = zip_center(code)
+        with st.spinner("Looking for stations on OpenStreetMap…"):
+            results = search(lat, lon, radius)
+    except StationError as exc:
+        st.warning(str(exc))
+        if not demo or code.strip() != "27601":
+            st.stop()
+        example = True
+
+if example:
+    code, radius = "27601", 1
     city, lat, lon = zip_center(code)
-    with st.spinner("Looking for stations on OpenStreetMap…"):
-        results = search(lat, lon, radius)
-except StationError as exc:
-    st.warning(str(exc))
-    st.stop()
+    results = raleigh_example()
+    st.caption(
+        ":blue-badge[Saved example]  Raleigh · 1 mile · OpenStreetMap, Dec 28, 2026. "
+        "Choose Search for live results."
+    )
 
 if not results:
     st.info("No stations found in that radius. Try a wider search or a neighboring ZIP.")

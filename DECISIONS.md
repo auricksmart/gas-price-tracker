@@ -12,7 +12,7 @@ The [EIA v2 API](https://www.eia.gov/opendata/documentation.php) returns at most
 
 The first price page in a local session checks EIA whenever a key is configured. A corrected key can therefore work immediately after a restart. During that session, automatic checks are six hours apart after success and 15 minutes after failure. Manual refresh is always available with a key.
 
-One Windows issue came from HTTPS inspection. The system trusted the certificate but the Python client’s bundled certificate list didn’t include it. [The EIA client](eia_client.py) uses [Windows system trust](https://docs.python.org/3/library/ssl.html#ssl.SSLContext.load_default_certs) and keeps certificate and hostname verification enabled. Because EIA puts the key in the URL, the app uses fixed error messages instead of displaying raw request exceptions.
+One Windows issue came from HTTPS inspection. The system trusted the certificate but the Python client’s bundled certificate list didn’t include it. The [HTTPS client](http_client.py) uses [Windows system trust](https://docs.python.org/3/library/ssl.html#ssl.SSLContext.load_default_certs) for both EIA and station lookups. Certificate and hostname verification stay enabled. Because EIA puts the key in the URL, the app uses fixed error messages instead of displaying raw request exceptions.
 
 ## Why I keep the signal and forecast separate
 
@@ -36,6 +36,8 @@ The local checker supports STARTTLS on port 587 and TLS from the start on 465. [
 
 I chose a ZIP search so visitors can look up an area without sharing their device location. [zipcodes](https://pypi.org/project/zipcodes/) provides coordinates from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Searching sends the approximate ZIP center and radius to [Private.coffee Overpass](https://overpass.private.coffee/). The app queries fuel locations contributed to [OpenStreetMap](https://www.openstreetmap.org/copyright). CARTO supplies map tiles.
 
-Distances are straight lines from the ZIP center. Coverage depends on local mapping, and the map has no station prices. Results are cached for one hour per session.
+Distances are straight lines from the ZIP center. Coverage depends on local mapping, and the map has no station prices. Live results are cached for one hour per session.
+
+The public demo opens with a [two-station example](data/raleigh_stations.json) for ZIP 27601, collected on December 28, 2026. It uses [this node](https://www.openstreetmap.org/node/14525406402) and [this way](https://www.openstreetmap.org/way/612773421) from © OpenStreetMap contributors, available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). I kept the example because the live provider can be busy. If a Raleigh search fails, the demo labels the saved one-mile view. Searches for other ZIP codes never substitute these stations.
 
 [Back to the project](README.md) · [Code walkthrough](NOTES.md)

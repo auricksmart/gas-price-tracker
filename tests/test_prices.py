@@ -9,7 +9,8 @@ import pytest
 import requests
 
 from database import save_prices, saved_prices
-from eia_client import AREAS, URL, EiaError, Price, _WindowsTrustAdapter, fetch_prices, parse_prices
+from eia_client import AREAS, URL, EiaError, Price, fetch_prices, parse_prices
+from http_client import WindowsTrustAdapter
 from prices import REFRESH_AFTER, RETRY_AFTER, live_prices, sample_prices
 
 
@@ -28,7 +29,7 @@ def test_dotenv_is_loaded_beside_settings_from_any_directory(tmp_path, monkeypat
 
 def test_system_trust_keeps_tls_verification_and_explicit_bundles():
     request = requests.Request("GET", URL).prepare()
-    adapter = _WindowsTrustAdapter()
+    adapter = WindowsTrustAdapter()
     _, options = adapter.build_connection_pool_key_attributes(request, True)
     assert options["ssl_context"].check_hostname
     assert options["ssl_context"].verify_mode == ssl.CERT_REQUIRED

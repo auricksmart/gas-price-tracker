@@ -22,7 +22,7 @@ def overpass(monkeypatch):
         {"type": "relation", "id": 14},
     ]}
     post = Mock(return_value=response)
-    monkeypatch.setattr(requests, "post", post)
+    monkeypatch.setattr(requests.Session, "post", post)
     return post
 
 
@@ -77,3 +77,26 @@ def test_station_page_requires_a_click_and_caches_results(api, overpass, monkeyp
     assert app.get("deck_gl_json_chart")
     app.button[0].click().run()
     overpass.assert_called_once()
+
+
+def test_demo_map_starts_offline_and_never_substitutes_a_different_zip(overpass):
+    st.cache_data.clear()
+    app = AppTest.from_file("../streamlit_app.py", default_timeout=30).run()
+    app.switch_page("pages/map.py").run()
+    assert not app.exception and len(app.dataframe[0].value) == 2
+    assert any("Saved example" in c.value for c in app.caption)
+    overpass.assert_not_called()
+    overpass.return_value.status_code = 429
+    app.button[0].click().run()
+    assert app.warning and app.dataframe and not app.exception
+    assert any("Saved example" in c.value for c in app.caption)
+    app.text_input[0].set_value("02108")
+    app.button[0].click().run()
+    assert app.warning and not app.dataframe and not app.exception
+    assert all("Saved example" not in c.value for c in app.caption)
+    overpass.return_value.status_code = 200
+    app.text_input[0].set_value("27601")
+    app.button[0].click().run()
+    assert not app.exception and not app.warning
+    assert all("Saved example" not in c.value for c in app.caption)
+    assert app.dataframe[0].value.iloc[0]["name"] == "Station B"

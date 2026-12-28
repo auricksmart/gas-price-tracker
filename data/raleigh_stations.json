@@ -1,0 +1,26 @@
+[
+  {
+    "type": "node",
+    "id": 14525406402,
+    "lat": 35.7637086,
+    "lon": -78.6367003,
+    "tags": {
+      "name": "Shell",
+      "brand": "Shell",
+      "addr:housenumber": "1321",
+      "addr:street": "South Blount Street"
+    }
+  },
+  {
+    "type": "way",
+    "id": 612773421,
+    "lat": 35.7795827,
+    "lon": -78.6218913,
+    "tags": {
+      "name": "Exxon",
+      "brand": "Exxon",
+      "addr:housenumber": "1200",
+      "addr:street": "New Bern Avenue"
+    }
+  }
+]

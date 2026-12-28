@@ -1,5 +1,10 @@
+import json
+from pathlib import Path
+
 import requests
 import zipcodes
+
+from http_client import session_for
 
 OVERPASS = "https://overpass.private.coffee/api/interpreter"
 
@@ -19,6 +24,13 @@ def zip_center(code):
     return f"{place['city']}, {place['state']}", float(place["lat"]), float(place["long"])
 
 
+def raleigh_example():
+    """A dated, one-mile OpenStreetMap example, documented in DECISIONS.md."""
+    data = Path(__file__).resolve().parent / "data" / "raleigh_stations.json"
+    _, lat, lon = zip_center("27601")
+    return station_rows(json.loads(data.read_text(encoding="utf-8")), lat, lon, 1)
+
+
 def nearby_stations(lat, lon, miles):
     meters = round(miles * 1609.344)
     query = (
@@ -26,10 +38,11 @@ def nearby_stations(lat, lon, miles):
         f'(around:{meters},{lat:.5f},{lon:.5f});out center;'
     )
     try:
-        response = requests.post(
-            OVERPASS, data={"data": query}, timeout=(4, 22),
-            headers={"User-Agent": "GasPriceTracker/1.0 (student project)"},
-        )
+        with session_for(OVERPASS) as session:
+            response = session.post(
+                OVERPASS, data={"data": query}, timeout=(4, 22), allow_redirects=False,
+                headers={"User-Agent": "GasPriceTracker/1.0 (https://github.com/auricksmart/gas-price-tracker)"},
+            )
         if response.status_code in (429, 504):
             raise StationError("The map service is busy. Try a smaller radius or wait a few minutes.")
         response.raise_for_status()
