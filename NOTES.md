@@ -1,55 +1,40 @@
-# Interview notes
+# How the tracker works
 
-## 1. Fetch and store
+A useful way to read the code is to follow a single price from the API to the dashboard, then follow a receipt into a trip estimate.
 
-`settings.py` reads the project’s .env so the working directory can change. `eia_client.py` requests the regular gasoline series together and converts each usable response row into an area, week and price. `database.py` uses area plus week as a primary key. Re-importing a week updates its price in place.
+## From a survey to a chart
 
-With a key, the first price page and **Refresh data** request EIA prices immediately. On ordinary reruns `prices.py` checks the saved refresh time. Failed requests show a warning and keep saved EIA prices when available. Missing keys and failures without saved prices use the separate fictional CSV made by `tools/make_sample.py`. Labels and exports follow the actual source. The tests use simulated responses and temporary databases. `tools/verify.py` runs the tests and checks a short-lived local server.
+1. [The EIA client](eia_client.py) requests regular gasoline prices for 29 areas in one call. It checks the series code, units, date and value before returning each price. Withheld values leave holes in the history.
+2. [The database](database.py) uses the area code and survey week as a composite primary key. If EIA corrects a report, importing it again updates the original row.
+3. [The cache](prices.py) keeps older reports available during outages. [The shared controls](ui.py) label the actual source on screen and pass it to [the CSV exporter](exports.py). Fictional prices stay out of the live table.
+4. [The dashboard](pages/dashboard.py) calculates the latest price and rolling averages before applying the chart’s date filter. That keeps the headline figures consistent while you explore older dates.
 
-## 2. Dashboard
+On [Compare](pages/compare.py), each column represents an area. The chart shows the available reports. The comparison table uses the latest week they all have in common. Otherwise, a late report could make two different Mondays look like a price gap between regions.
 
-`app.py` sets the theme and navigation. `ui.py` holds the reusable Streamlit controls and caches the public sample. `analysis.py` turns the selected area's reports into a weekly series. A missed report leaves a gap. Average and change calculations require a complete window.
+## What the forecast measures
 
-`pages/dashboard.py` computes the headline numbers before narrowing the dates for the plot and table. `charts.py` uses Altair so each point has a date and a price on hover. Changing the chart window leaves the latest reading alone.
+[The estimate](forecast.py) takes the slope of a line fitted to eight weekly prices. It starts at the latest observed price and adds that slope once per week ahead. An incomplete window produces no estimate.
 
-## 3. Comparing areas
+To test a four-week forecast for a past Monday, I hide everything after the Monday four weeks earlier. I compare the prediction with the actual price, then repeat the calculation using the last known price as the prediction. Both methods are scored on the same dates. [The tests](tests/test_forecast.py) check the forecast and its errors.
 
-`pages/compare.py` lines up series by survey date. Each column holds one area. The chart keeps the available dates, but the cost table uses the most recent row with a value in every selected column. Subtracting that row's minimum gives the per-gallon gap.
+## Why the middle receipt matters
 
-## 4. Fill-up signal
+The public demo has a **Try example receipts** button on the [fill-up log](pages/fillups.py). Here is the entire example.
 
-`fill_signal` compares the latest price with its four-week average, then looks at the two-week change. It returns plain advice and the two differences in cents. `outlook.py` puts the numbers and rule next to the advice so someone can check the reasoning.
+| Stop | Odometer | Gallons added | Cost | What counts toward MPG |
+| --- | ---: | ---: | ---: | --- |
+| Full tank | 42,000 | 10 | $32.00 | Establishes the starting level |
+| Partial fill | 42,120 | 4 | $13.20 | Counts at the next full tank |
+| Full tank | 42,300 | 6 | $19.80 | Closes the interval |
 
-## 5. Price estimate
+The driver spent `$65` overall. Only `$33` covers the 300 miles between full tanks. Counting all 10 gallons added after the first stop gives **30 MPG** and **11¢ per mile**. Ignoring the partial stop would give 50 MPG.
 
-`forecast.py` uses Python's built-in linear regression to measure the slope across eight weeks. It adds that weekly slope to the latest price once for each week ahead. To check the method, the code hides newer prices, predicts a past week and compares the result with the actual report.
+[The log](fuel_log.py) stores the original receipts. Editing an older receipt recalculates the intervals that depend on it. [Trip cost](pages/trip.py) can reuse total eligible miles divided by total eligible gallons, so longer intervals get their proper weight.
 
-## 6. Fill-up log
+## What can send an email
 
-`fuel_log.py` checks receipt dates and odometers, then saves the raw entries. Each time the log opens it recalculates totals in odometer order. The first full tank is the starting point. At the next full tank, miles divided by all gallons added gives MPG. Fuel spending over those same miles gives cost per mile.
+[The alert checker](check_alerts.py) runs separately from Streamlit. It fetches a fresh report, skips missing areas and checks each saved target. After a successful send it records the survey week. A second run for the same report skips those targets. A failed login rolls the transaction back. [The SMTP tests](tests/test_alerts.py) use a fake mail server.
 
-`pages/fillups.py` has the forms, receipt table and trends. `personal.py` gives each public demo session its own temporary database. Local use keeps receipts in the same SQLite file as the prices.
+[The public demo](streamlit_app.py) forces sample prices and temporary per-session storage. It never runs the email checker. [The navigation test](tests/test_navigation.py) creates two visitors and verifies that the second sees neither the first visitor’s receipts nor their targets.
 
-## 7. Trip cost
-
-`pages/trip.py` chooses an area average or a pump price. It can reuse the log's weighted MPG. Divide total miles by MPG to get gallons, then multiply by the price per gallon. A switch doubles one-way miles for a return trip.
-
-## 8. Price alerts
-
-`pages/targets.py` saves a threshold for each area. `check_alerts.py` fetches a new report each time and skips areas absent from the newest week. `alerts.py` keeps the matching rule, message text and SMTP call separate. The test suite replaces SMTP with a fake. A dry run only previews matches.
-
-The checker records the survey week after a successful send. A second run for that week does not resend the same alert. If the mail server rejects the login, the database transaction rolls back.
-
-## 9. CSV downloads
-
-`exports.py` reshapes selected areas to one row per reported week and area. Rows carry an area code, name, unit price and source. The receipt export keeps amounts and calculated mileage but drops internal SQLite IDs. The buttons download directly in the browser.
-
-## 10. Station map
-
-`stations.py` gets the ZIP center offline. A small Overpass query looks for OpenStreetMap fuel nodes, ways and relations. Ways and relations use the center supplied by Overpass. Sorting by straight-line distance puts nearby entries first. `pages/map.py` plots labeled PyDeck markers through Streamlit and links each table row to the source map.
-
-## Testing and sharing
-
-The navigation tests cover all six pages with four different price sources or conditions. They check sample data, a successful simulated API reply, a first visit without internet and a failed refresh with saved prices. A fake mail server verifies delivery behavior without sending messages.
-
-The ZIP comes from a committed Git snapshot. It includes the program, tests, sample history, setup guide and screenshots. The recipient creates a new virtual environment. Local databases and credentials stay on the original computer.
+[Back to the project](README.md) · [Tradeoffs and sources](DECISIONS.md)
