@@ -16,7 +16,8 @@ I used the official [theme configuration](https://docs.streamlit.io/develop/api-
 
 - An EIA key is optional. The public workbook and bulk index were inaccessible during development, so the sample is deliberately fictional. A fixed seed and a seasonal curve give 156 weeks for every area. Run `python -m tools.make_sample` to reproduce the CSV. Sample rows never enter the live table.
 - One call asks for the exact 29 series over the last 156 weeks. Even counting both endpoints gives at most 4,553 rows, below the 5,000-row limit. Older live weeks accumulate in SQLite. A refresh can pick up EIA corrections to an existing week.
-- Six hours between successful checks is enough for a weekly series. A failed attempt pauses automatic retries for 15 minutes. A manual retry is still available. Only fixed, safe error messages are saved because the request URL contains the key.
+- Check EIA when the first price page opens in a session so an earlier failure cannot hide a corrected key. Reuse the cache for six hours after success or 15 minutes after failure. **Refresh data** bypasses both intervals. Only fixed, safe errors are saved because the request URL contains the key.
+- On Windows the EIA connection uses [system trust](https://docs.python.org/3/library/ssl.html#ssl.SSLContext.load_default_certs) to support locally trusted HTTPS inspection. Certificate and hostname verification stay enabled. A configured CA bundle takes precedence.
 - Pytest's normal system temp directory was inaccessible on this Windows installation. Tests use a dedicated, ignored `.pytest_tmp` folder and a fresh database per test. The network is blocked inside the suite. Streamlit AppTest executes the Python page, while a separate headless check verifies that the HTTP server starts and stops.
 
 ## Dashboard

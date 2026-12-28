@@ -8,29 +8,26 @@ from eia_client import AREAS
 from fuel_log import fill_history, overall_efficiency
 from personal import personal_path
 from settings import api_key
-from ui import about_prices, dollars, load_history, pick_area, price_note
+from ui import about_prices, dollars, load_history, pick_area
 
-with st.container():
-    st.title("Trip cost")
-    price_note()
-
-frame = load_history()
+st.title("Trip cost")
+frame, sample = load_history()
 with closing(connect(personal_path())) as db:
     logged_mpg, _ = overall_efficiency(fill_history(db))
 
 with st.container(border=True):
     st.subheader("Fuel price")
     current = None
-    if not frame.empty:
+    if not sample or not api_key():
         area = pick_area(frame)
         history = area_history(frame, area)
         week = history.index[-1].date()
         current = float(history.iloc[-1])
         st.write(f"**{dollars(current)}/gal** · {AREAS[area]} average for {week:%b %d, %Y}")
-        if api_key() and is_stale(week):
+        if not sample and is_stale(week):
             st.warning("The last report is out of date. Check your local pump price.")
     else:
-        st.info("No area prices are saved. Enter a pump price to estimate the trip.")
+        st.info("Enter your pump price so the trip estimate uses a real price.")
     if current is None or st.toggle("Enter a different pump price"):
         current = st.number_input(
             "Pump price ($/gal)", min_value=0.001, max_value=100.0,

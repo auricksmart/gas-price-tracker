@@ -7,19 +7,18 @@ from alerts import remove_target, save_target, targets
 from database import connect
 from eia_client import AREAS
 from personal import personal_path
-from settings import api_key, public_demo
-from ui import dollars, load_history, price_note
+from settings import public_demo
+from ui import dollars, load_history
 
 with st.container():
     st.title("Price alerts")
     st.write("Save one target per area. An alert qualifies when the weekly average is at or below your target.")
-    price_note()
+    frame, sample = load_history()
     if public_demo():
         st.info("Public demo · Targets last for this session only. Email is disabled.")
-    elif not api_key():
+    elif sample:
         st.info("Sample prices can preview targets. Only a fresh EIA report can trigger email.")
 
-frame = load_history()
 with closing(connect(personal_path())) as db:
     saved = {area: price for area, price, _ in targets(db)}
     options = list(AREAS)

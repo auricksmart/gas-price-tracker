@@ -4,8 +4,7 @@ from analysis import area_history, average, is_stale, weekly_change
 from charts import price_chart
 from eia_client import AREAS
 from outlook import show_forecast, show_signal
-from settings import api_key
-from ui import about_prices, date_window, dollars, download_prices, load_history, pick_area, price_note
+from ui import about_prices, date_window, dollars, download_prices, load_history, pick_area
 
 
 def show_metrics(history):
@@ -21,7 +20,7 @@ def show_metrics(history):
         st.caption("A dash means there are too few consecutive reports for that figure.")
 
 
-def show_history(history, area):
+def show_history(history, area, sample):
     window = date_window(history.index[0].date(), history.index[-1].date())
     if not window:
         return
@@ -45,20 +44,14 @@ def show_history(history, area):
         )
     with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
         st.caption(f"{shown.count()} reports  ·  Low {dollars(shown.min())}  ·  High {dollars(shown.max())}")
-        download_prices(shown.to_frame(area))
+        download_prices(shown.to_frame(area), sample)
 
 
-frame = load_history()
 heading, controls = st.columns([2, 1], vertical_alignment="center")
 with heading:
     st.title("Gas Price Tracker")
-    price_note()
 
-if frame.empty:
-    st.info("No saved prices yet. Check your connection or key, then refresh below.")
-    about_prices()
-    st.stop()
-
+frame, sample = load_history()
 with controls:
     area = pick_area(frame)
 
@@ -67,14 +60,14 @@ week = history.index[-1].date()
 st.caption(f"**{AREAS[area]}**  ·  {week:%b %d, %Y}  ·  Area average ($/gal)")
 show_metrics(history)
 
-if api_key() and is_stale(week):
+if not sample and is_stale(week):
     st.warning("These prices may be out of date. Check the survey date before using them.")
     with st.container(border=True):
-        show_history(history, area)
+        show_history(history, area, sample)
 else:
     chart, outlook = st.columns([1.6, 1])
     with chart.container(border=True):
-        show_history(history, area)
+        show_history(history, area, sample)
     with outlook.container(border=True):
         show_signal(history)
     with outlook.container(border=True):

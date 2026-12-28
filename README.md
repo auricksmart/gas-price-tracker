@@ -36,13 +36,15 @@ if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-Paste the key after `EIA_API_KEY=`, save and restart Streamlit. The app and checker use python-dotenv to read this file next to the code. Never put credentials in Git, screenshots or command arguments.
+Paste the key after `EIA_API_KEY=` in **`.env` beside `app.py`**, save and restart Streamlit. The tracked `.env.example` is only a template. Check for a hidden `.txt` extension if the key is missing. The app and checker load the same file even when launched from another folder. Keep credentials out of Git, screenshots and command arguments.
 
 The [EIA Open Data API v2](https://www.eia.gov/opendata/documentation.php) supplies regular, all-formulations retail gasoline prices through `/v2/petroleum/pri/gnd/data/`. These are **weekly area averages in U.S. dollars per gallon including taxes**. The [survey](https://www.eia.gov/petroleum/gasdiesel/gas_proc-methods.php) measures Monday prices, generally released Tuesday. An individual pump may charge more or less.
 
 The [regular gasoline table](https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epmr_pte_dpgal_w.htm) includes the United States, nine regional entries, nine states and ten cities. For North Carolina, choose **Lower Atlantic (PADD 1C)**. EIA groups it with five other states and has no separate North Carolina series in this table. [EIA district definitions](https://www.eia.gov/petroleum/weekly/includes/padds.php).
 
-The app requests about three years per refresh and keeps older reports in `gas_tracker.db`. It normally checks every six hours while in use. If a refresh fails, saved prices remain available with a warning. Automatic retries wait 15 minutes. Use **Where do these prices come from? → Refresh prices** to retry sooner. With no saved prices, the calculator still accepts a manual price.
+With a key, the first price page in each session automatically requests about three years of data. Older reports stay in `gas_tracker.db`. Use **Refresh data** beside the source label to check again. Within a session the usual interval is six hours after success or 15 minutes after an error.
+
+If EIA rejects the key (401/403) or rate limits requests (429), the page explains why and shows any saved EIA prices. Without saved prices, the dashboard and comparisons use labeled fictional samples and the trip calculator asks for a pump price. `PUBLIC_DEMO` controls private records and email delivery independently of the price source.
 
 ## How to read the results
 

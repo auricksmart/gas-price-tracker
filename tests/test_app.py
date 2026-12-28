@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 
@@ -11,7 +12,8 @@ def run_app():
 
 def test_no_key_uses_labeled_sample():
     app = run_app()
-    assert any("Sample data" in item.value for item in app.caption)
+    assert any("Sample data" in c.value and "Missing EIA_API_KEY" in c.value
+               and ".env" in c.value for c in app.caption)
 
 
 def test_dashboard_uses_mock_eia_and_caches(api, monkeypatch):
@@ -21,14 +23,36 @@ def test_dashboard_uses_mock_eia_and_caches(api, monkeypatch):
     assert all("Sample data" not in item.value for item in app.caption)
     app.run()
     api.assert_called_once()
+    next(button for button in app.button if button.label == "Refresh data").click().run()
+    assert not app.exception and api.call_count == 2
 
 
-def test_bad_key_shows_an_action(monkeypatch, api):
+@pytest.mark.parametrize("status, reason", [(401, "rejected"), (403, "rejected"), (429, "limit")])
+def test_failed_first_request_labels_samples_and_explains_why(monkeypatch, api, status, reason):
     monkeypatch.setenv("EIA_API_KEY", "test-only")
-    api.return_value.status_code = 403
+    api.return_value.status_code = status
     app = run_app()
-    assert "API key" in app.warning[0].value
-    assert not app.exception
+    warning = app.warning[0].value
+    assert reason in warning and str(status) in warning and "sample data" in warning
+    assert "test-only" not in warning
+    assert any("Sample data" in c.value for c in app.caption)
+    assert app.metric[0].value == "$2.800"
+    api.return_value.status_code = 200
+    next(button for button in app.button if button.label == "Refresh data").click().run()
+    assert not app.exception and not app.warning
+    assert app.metric[0].value == "$3.050"
+    assert any("[EIA]" in c.value for c in app.caption)
+
+
+def test_fresh_session_retries_cached_failure_in_public_demo(monkeypatch, api):
+    monkeypatch.setenv("EIA_API_KEY", "test-only")
+    monkeypatch.setenv("PUBLIC_DEMO", "true")
+    api.return_value.status_code = 403
+    assert run_app().warning
+    api.return_value.status_code = 200
+    app = run_app()
+    assert not app.warning and api.call_count == 2
+    assert app.metric[0].value == "$3.050"
 
 
 def test_dashboard_area_and_time_filters():

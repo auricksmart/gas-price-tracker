@@ -46,7 +46,8 @@ The six pages also ran in a real headless browser with sample data and with mock
 
 ## Release checks
 
-- [x] The final Windows test run passed 99 tests. The earlier clean install also passed 99 tests. Both environments passed pip check.
+- [x] The original release passed 99 tests and pip check in both Windows environments.
+- [x] After the EIA fix, 105 tests passed. From a different launch directory, verified an automatic live request, a cached rerun and a manual refresh. Both requests returned HTTP 200 with 29 areas.
 - [x] The clean install started with `streamlit run app.py`. All six routes returned HTTP 200. Existing sample and mocked API browser checks cover the same application code.
 - [x] The active Git history and source passed the credential, personal email and prohibited UI code scans. The original private email was removed from commit metadata before publication.
 - [x] All eight pinned dependencies match imports. Verified the environment template, Windows line endings, ignore rules and archive exclusion.

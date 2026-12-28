@@ -19,23 +19,32 @@ def sample_frame():
 
 
 def load_history():
+    """Label the data actually displayed, including fallback after an EIA failure."""
     key = api_key()
     if not key:
-        return sample_frame()
+        st.caption(
+            ":orange-badge[Sample data]  Fictional prices. Missing EIA_API_KEY. "
+            "Set it in `.env` next to `app.py` and restart Streamlit."
+        )
+        return sample_frame(), True
 
-    refresh = st.session_state.pop("refresh_prices", False)
+    with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        note = st.empty()
+        refresh = st.button("Refresh data", icon=":material/refresh:")
+    # A previous failed check in SQLite must not hide a newly configured key.
+    first_run = not st.session_state.get("checked_eia", False)
     with closing(connect(db_path())) as db, st.spinner("Checking EIA prices…"):
-        rows, error = live_prices(db, key, refresh=refresh)
+        rows, error = live_prices(db, key, refresh=first_run or refresh)
+    st.session_state.checked_eia = True
+    if not rows:
+        note.caption(":orange-badge[Sample data]  Fictional weekly prices for regular gasoline.")
+        st.warning(f"{error} No saved EIA prices are available. Showing sample data.")
+        return sample_frame(), True
+
+    note.caption(":green-badge[EIA]  Weekly area averages for regular gasoline, including taxes.")
     if error:
-        st.warning(error + (" Showing saved EIA prices." if rows else ""))
-    return price_frame(rows)
-
-
-def price_note():
-    if api_key():
-        st.caption(":green-badge[EIA]  Weekly area averages for regular gasoline, including taxes.")
-    else:
-        st.caption(":orange-badge[Sample data]  Fictional weekly prices for regular gasoline.")
+        st.warning(f"{error} Showing saved EIA prices.")
+    return price_frame(rows), False
 
 
 def about_prices():
@@ -51,10 +60,7 @@ def about_prices():
             "selected states and cities. Each week refers to Monday's survey."
         )
         if api_key():
-            st.caption("The app checks for new prices every six hours when in use.")
-            if st.button("Refresh prices", icon=":material/refresh:"):
-                st.session_state.refresh_prices = True
-                st.rerun()
+            st.caption("The app checks EIA at the start of a session and every six hours while in use.")
         else:
             st.caption("For live prices, set EIA_API_KEY in .env and restart the app.")
 
@@ -103,8 +109,7 @@ def dollars(value):
     return "—" if value is None else f"${value:.3f}"
 
 
-def download_prices(histories):
-    sample = not api_key()
+def download_prices(histories, sample):
     prefix = "sample" if sample else "eia"
     st.download_button(
         "Download prices CSV", prices_csv(histories, sample),

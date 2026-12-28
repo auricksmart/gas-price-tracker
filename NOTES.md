@@ -4,7 +4,7 @@
 
 `settings.py` reads the project’s .env so the working directory can change. `eia_client.py` requests the regular gasoline series together and converts each usable response row into an area, week and price. `database.py` uses area plus week as a primary key. Re-importing a week updates its price in place.
 
-`prices.py` checks the saved refresh time before going online. On failure the app can show the previous rows with a warning. Without a key it reads a separate fictional CSV made by `tools/make_sample.py`. The tests fake HTTP responses and use temporary databases. `tools/verify.py` runs those tests and checks a short-lived local server.
+With a key, the first price page and **Refresh data** request EIA prices immediately. On ordinary reruns `prices.py` checks the saved refresh time. Failed requests show a warning and keep saved EIA prices when available. Missing keys and failures without saved prices use the separate fictional CSV made by `tools/make_sample.py`. Labels and exports follow the actual source. The tests use simulated responses and temporary databases. `tools/verify.py` runs the tests and checks a short-lived local server.
 
 ## 2. Dashboard
 

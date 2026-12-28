@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 from math import isfinite
+import ssl
+import sys
 from typing import NamedTuple
 
 import requests
@@ -51,6 +53,16 @@ class EiaError(Exception):
     """A message safe to show without exposing the request URL or API key."""
 
 
+class _WindowsTrustAdapter(requests.adapters.HTTPAdapter):
+    """Include Windows' trusted CAs for EIA while respecting explicit CA bundles."""
+
+    def build_connection_pool_key_attributes(self, request, verify, cert=None):
+        host, options = super().build_connection_pool_key_attributes(request, verify, cert)
+        if verify is True:
+            options["ssl_context"] = ssl.create_default_context()
+        return host, options
+
+
 def parse_prices(payload):
     try:
         response = payload["response"]
@@ -96,15 +108,23 @@ def fetch_prices(key):
         "length": 5000,
     }
     try:
-        reply = requests.get(URL, params=params, timeout=(4, 15))
+        with requests.Session() as session:
+            if sys.platform == "win32":
+                session.mount(URL, _WindowsTrustAdapter())
+            reply = session.get(URL, params=params, timeout=(4, 15), allow_redirects=False)
         if reply.status_code in (401, 403):
-            raise EiaError("EIA rejected the API key. Check EIA_API_KEY in .env and restart.")
+            raise EiaError(
+                f"EIA rejected the API key (HTTP {reply.status_code}). "
+                "Check EIA_API_KEY in .env and restart Streamlit."
+            )
         if reply.status_code == 429:
-            raise EiaError("EIA's request limit was reached. Wait a few minutes and retry.")
+            raise EiaError("EIA's request limit was reached (HTTP 429). Wait a few minutes and retry.")
         reply.raise_for_status()
         return parse_prices(reply.json())
     except requests.Timeout:
         raise EiaError("EIA took too long to respond. Try refreshing in a few minutes.") from None
+    except (requests.exceptions.SSLError, ssl.SSLError):
+        raise EiaError("Could not verify EIA's HTTPS connection. Check your trusted certificates.") from None
     except requests.ConnectionError:
         raise EiaError("Can't reach EIA. Check your internet connection and try again.") from None
     except (requests.RequestException, ValueError):

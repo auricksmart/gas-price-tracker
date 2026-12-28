@@ -32,7 +32,7 @@ def test_all_pages_load_and_share_a_single_refresh(mode, api, monkeypatch):
         assert not app.exception, path
         assert app.title[0].value == title
         if path not in {"fillups", "map"}:
-            assert any("Sample data" in c.value for c in app.caption) == (mode == "sample")
+            assert any("Sample data" in c.value for c in app.caption) == (mode in {"sample", "offline"})
             assert bool(app.warning) == (mode in {"offline", "cached"})
             assert all("URL" not in w.value for w in app.warning)
 

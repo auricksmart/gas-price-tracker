@@ -51,5 +51,5 @@ def api(monkeypatch):
         "response": {"frequency": "weekly", "total": str(len(rows)), "data": rows}
     }
     get = Mock(return_value=reply)
-    monkeypatch.setattr(requests, "get", get)
+    monkeypatch.setattr(requests.Session, "get", get)
     return get

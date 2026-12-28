@@ -1,13 +1,39 @@
 from collections import Counter
 from datetime import date, timedelta
+from pathlib import Path
+import runpy
 import sqlite3
+import ssl
 
 import pytest
 import requests
 
 from database import save_prices, saved_prices
-from eia_client import AREAS, EiaError, Price, fetch_prices, parse_prices
+from eia_client import AREAS, URL, EiaError, Price, _WindowsTrustAdapter, fetch_prices, parse_prices
 from prices import REFRESH_AFTER, RETRY_AFTER, live_prices, sample_prices
+
+
+def test_dotenv_is_loaded_beside_settings_from_any_directory(tmp_path, monkeypatch):
+    project = tmp_path / "project"
+    project.mkdir()
+    settings = project / "settings.py"
+    settings.write_bytes((Path(__file__).resolve().parents[1] / "settings.py").read_bytes())
+    (project / ".env").write_text("EIA_API_KEY=test-only\n", encoding="utf-8-sig")
+    (tmp_path / ".env").write_text("EIA_API_KEY=wrong-folder\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("EIA_API_KEY")
+    monkeypatch.delenv("PYTHON_DOTENV_DISABLED")
+    assert runpy.run_path(str(settings))["api_key"]() == "test-only"
+
+
+def test_system_trust_keeps_tls_verification_and_explicit_bundles():
+    request = requests.Request("GET", URL).prepare()
+    adapter = _WindowsTrustAdapter()
+    _, options = adapter.build_connection_pool_key_attributes(request, True)
+    assert options["ssl_context"].check_hostname
+    assert options["ssl_context"].verify_mode == ssl.CERT_REQUIRED
+    _, options = adapter.build_connection_pool_key_attributes(request, "custom.pem")
+    assert options["ca_certs"] == "custom.pem" and "ssl_context" not in options
 
 
 def test_sample_covers_all_areas_without_gaps():
@@ -36,6 +62,7 @@ def test_query_and_response(api):
     assert params["sort[0][column]"] == "period"
     assert params["api_key"] == "test-only"
     assert api.call_args.kwargs["timeout"]
+    assert api.call_args.kwargs["allow_redirects"] is False
 
 
 @pytest.mark.parametrize("status, message", [(401, "key"), (403, "key"), (429, "limit")])
@@ -47,6 +74,7 @@ def test_actionable_http_errors(api, status, message):
 
 @pytest.mark.parametrize("error, message", [
     (requests.Timeout, "too long"), (requests.ConnectionError, "internet"),
+    (requests.exceptions.SSLError, "HTTPS"),
     (requests.HTTPError, "couldn't"),
 ])
 def test_errors_cannot_leak_urls(api, error, message):
