@@ -10,7 +10,7 @@ from database import connect
 from eia_client import AREAS
 from exports import prices_csv
 from prices import live_prices, sample_prices
-from settings import api_key, db_path
+from settings import api_key, db_path, public_demo
 
 
 @st.cache_data(show_spinner=False, max_entries=1)
@@ -22,10 +22,15 @@ def load_history():
     """Label the data actually displayed, including fallback after an EIA failure."""
     key = api_key()
     if not key:
-        st.caption(
-            ":orange-badge[Sample data]  Fictional prices. Missing EIA_API_KEY. "
-            "Set it in `.env` next to `app.py` and restart Streamlit."
-        )
+        if public_demo():
+            st.caption(
+                ":orange-badge[Sample data]  Explore 156 weeks of fictional gas prices across 29 U.S. areas."
+            )
+        else:
+            st.caption(
+                ":orange-badge[Sample data]  Fictional prices. Missing EIA_API_KEY. "
+                "Set it in `.env` next to `app.py` and restart Streamlit."
+            )
         return sample_frame(), True
 
     with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
@@ -61,6 +66,11 @@ def about_prices():
         )
         if api_key():
             st.caption("The app checks EIA at the start of a session and every six hours while in use.")
+        elif public_demo():
+            st.caption(
+                "This demo uses fictional data. "
+                "[Run the tracker with live EIA prices](https://github.com/auricksmart/gas-price-tracker#live-prices-and-coverage)."
+            )
         else:
             st.caption("For live prices, set EIA_API_KEY in .env and restart the app.")
 

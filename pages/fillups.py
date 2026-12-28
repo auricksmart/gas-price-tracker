@@ -1,5 +1,5 @@
 from contextlib import closing
-from datetime import date
+from datetime import date, timedelta
 
 import streamlit as st
 
@@ -96,6 +96,16 @@ with closing(connect(personal_path())) as db:
     entry_form(db)
     if log.empty:
         st.info("Save a receipt to see your spending. Two full tanks give you the first MPG reading.")
+        if public_demo() and st.button("Try example receipts", icon=":material/receipt_long:"):
+            today = date.today()
+            save_fill(db, today - timedelta(days=10), 10, 3.20, 42000)
+            save_fill(db, today - timedelta(days=5), 4, 3.30, 42120, full=False)
+            save_fill(db, today, 6, 3.30, 42300)
+            st.session_state.fill_notice = (
+                "Example trip · 300 miles on 10 gallons, including a 4-gallon partial stop. "
+                "Try using the resulting 30 MPG in Trip cost."
+            )
+            st.rerun()
     else:
         show_log(log)
         with st.expander("Edit or remove a receipt"):
