@@ -1,32 +1,54 @@
 # Gas Price Tracker
 
-A 19¢ difference sounds small at the pump. On a 12-gallon fill-up, it’s $2.28. I built this tracker to put weekly price changes in dollars and see how much my car’s fuel economy matters on a trip.
+**[Try the app](https://auricksmart-gas-prices.streamlit.app/)** · [Run it on Windows](#run-it-on-windows) · [Use real prices](#live-prices-and-coverage) · [Tests](#tests)
 
-**[Open the live demo](https://auricksmart-gas-prices.streamlit.app/)** · [How it works](NOTES.md) · [Design decisions](DECISIONS.md) · [Tests](tests) · [Run locally](#run-it-on-windows)
+Would you drive an extra 10 miles to get gas if it were 19 cents cheaper per gallon?
 
-[![Dashboard showing Lower Atlantic sample prices, a year of history and a one-week estimate](docs/screenshots/dashboard.png)](https://auricksmart-gas-prices.streamlit.app/)
+I guess it depends on how empty my tank is. If I only needed 3 gallons, I’d save 57 cents. If I needed 12, I’d save $2.28. Now, how much would I spend on gas just getting there and back?
+
+I built this tracker in Python to see how much a change in gas prices would actually cost me. I can compare weekly prices across 29 U.S. areas, log my fill-ups and use the mileage I get from those receipts to figure out how much I’d spend on a trip.
+
+[![The dashboard with a year of sample prices for the Lower Atlantic](docs/screenshots/dashboard.png)](https://auricksmart-gas-prices.streamlit.app/)
 
 ## Try it with the sample data
 
-The public demo uses fictional prices for 29 U.S. areas. You can try all six pages without a key or an account. Each visitor gets a temporary receipt log and alert list.
+The [public demo](https://auricksmart-gas-prices.streamlit.app/) uses fictional gas prices. You can try it without an API key. Your receipts and price alerts last for your session, and the demo can’t send email.
 
-- **Compare areas.** Choose Lower Atlantic and Gulf Coast. The last sample week shows `$2.800` and `$2.610` per gallon. Change the date range to see where the gap was widest.
-- **Fill-up log.** Click **Try example receipts** in the demo. One of the three stops was a partial fill. The car traveled 300 miles on 10 gallons, so the log shows 30 MPG.
-- **Trip cost.** Turn on **Use my logged fuel economy**. A 120-mile drive at 30 MPG takes 4 gallons. At `$2.80` per gallon, it costs `$11.20`. Try a round trip or split it with a passenger.
-- **Price alerts.** Set a target and check whether the latest sample price qualifies. Email is disabled in the demo.
-- **Stations.** View the one-mile Raleigh example or search a U.S. ZIP code. Live searches use OpenStreetMap and depend on the availability of its Overpass service. The map shows locations only.
+Where did I get 19 cents from? Open **Compare** and look at the last week of sample prices. The Lower Atlantic averaged \$2.80 a gallon and the Gulf Coast averaged \$2.61. For this example, imagine seeing those two prices at gas stations five miles apart.
+
+Go to **Fill-up log** and click **Try example receipts**.
+
+| Stop | Odometer | Gallons added |
+| --- | ---: | ---: |
+| Filled the tank | 42,000 | 10 |
+| Got a little more gas | 42,120 | 4 |
+| Filled the tank again | 42,300 | 6 |
+
+Say I drove 300 miles and put in 6 gallons at the last stop. That would mean I got 50 miles per gallon, right?
+
+What about the 4 gallons I got along the way? The first full tank gave me a starting point. It took 10 gallons altogether to get back to a full tank, meaning I actually got **30 MPG**. That’s why the [fill-up log](fuel_log.py) keeps track of partial fills.
+
+In **Trip cost**, select **Lower Atlantic**, turn on **Use my logged fuel economy** and set **One-way miles** to **5**. Turn on **Include the return trip** to get the 10 extra miles. At $2.80 a gallon, the drive costs about **93 cents** in gas.
+
+So if I only needed 3 gallons, I’d spend 36 cents more by going to the cheaper station. If I needed 12, I’d save about $1.35.
 
 ## What I learned
 
-The most useful part of the forecast was giving it something simple to beat. I fitted a line to the last eight weekly prices and compared it with carrying the latest price forward. Each prediction uses only information available that week.
+After I figured out how to estimate the price of gas four weeks from now, I had another question. Would I have gotten closer on average if I had just guessed it’d stay the same?
 
-In **Dashboard**, select **Lower Atlantic**, choose **4w** under **Price estimate**, then open **Method and past accuracy**. For 26 forecasts in the fictional data, the trend missed by **13.2¢/gal** on average. Keeping the price flat missed by **11.0¢/gal**. That’s why I show both errors alongside the estimate. [See the calculation](forecast.py).
+On the **Dashboard**, choose **Lower Atlantic**, select **4w** under **Price estimate** and open **Method and past accuracy**. For each past forecast, I used eight weeks of prices to [estimate the trend](forecast.py). Then I looked at what gas actually cost four weeks later. That way I could test my prediction using only what I would’ve known at the time.
 
-I also learned to treat a missing survey as a gap. If I simply dropped that week, the dashboard could describe a two-week price change as a one-week change. [See the weekly calculations](analysis.py).
+Over 26 forecasts in the sample data, my estimates were off by **13.2 cents per gallon** on average. Guessing the price would stay the same was off by **11 cents**. I kept both results on the dashboard so you can see for yourself how well the estimate holds up for different areas and time periods.
+
+I also learned how easy it is to make a weekly comparison misleading. Say one area reported its price this Monday and another last reported a week ago. If I compared the latest price for each, I’d be comparing two different weeks. [Compare](pages/compare.py) uses the most recent Monday all the selected areas have in common.
+
+## Screenshots
+
+[Compare areas](docs/screenshots/comparison.png) · [Fill-up log](docs/screenshots/receipts.png) · [Phone view](docs/screenshots/phone.png)
 
 ## Run it on Windows
 
-Open PowerShell in the folder that contains `app.py` and `requirements.txt`. I tested this with [Python 3.14](https://www.python.org/downloads/windows/).
+Download and unzip the project or clone it from GitHub. In File Explorer, open the folder with `app.py` and `requirements.txt`, type `powershell` in the address bar and press Enter. I tested this with [Python 3.14](https://www.python.org/downloads/windows/).
 
 ```powershell
 python -m venv .venv
@@ -35,41 +57,40 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local URL printed in PowerShell. **Ctrl+C** stops the server. On later runs, activate the environment and run the last command. If PowerShell blocks activation, use `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` and `.\.venv\Scripts\python.exe -m streamlit run app.py`.
+Open the local link PowerShell prints. Press **Ctrl+C** to stop the app. The next time you open PowerShell in this folder, you only need the second and fourth commands.
 
-| Entry point | Prices | Receipts and targets |
-| --- | --- | --- |
-| [app.py](app.py) | Weekly EIA reports with a key, sample prices without one | Stored locally in SQLite for one vehicle |
-| [streamlit_app.py](streamlit_app.py) | Fixed fictional sample | Temporary for each browser session, with email disabled |
+If PowerShell blocks activation, use `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` and `.\.venv\Scripts\python.exe -m streamlit run app.py` after creating the environment.
 
 ## Live prices and coverage
 
-Get a free [EIA API key](https://www.eia.gov/opendata/register.php) by email. In the project folder, create a private copy of the template once.
+The copy on Streamlit runs [streamlit_app.py](streamlit_app.py), which always uses sample prices. Running [app.py](app.py) on your computer lets you use the latest weekly reports from the U.S. Energy Information Administration (EIA) and saves your receipts and targets locally in SQLite.
+
+Sign up for a free [EIA API key](https://www.eia.gov/opendata/register.php). Once you get the email, stop the app and run these commands in the same PowerShell window.
 
 ```powershell
 if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-Set `EIA_API_KEY` in **`.env` beside `app.py`** and restart the local app. Keep [the template](.env.example) blank. Git ignores the private file and database. The first price page checks EIA automatically. **Refresh data** checks again. If EIA is unavailable, the page identifies saved reports or fictional samples.
+Paste your key after `EIA_API_KEY=` in **`.env`**, save it and run `streamlit run app.py` again. Git ignores `.env`. Anyone can read [`.env.example`](.env.example), so leave the key blank there.
 
-The [EIA weekly survey](https://www.eia.gov/petroleum/gasdiesel/gas_proc-methods.php) reports **area averages** for regular gasoline, including taxes. For North Carolina the closest series is Lower Atlantic, which covers six states. A station’s sign can show a different price. [Coverage and data sources](DECISIONS.md)
+The dashboard checks EIA automatically. **Refresh data** checks again. If the request fails, the app explains why. It shows saved reports if it has any and labels the prices as sample data if it doesn’t.
+
+The [weekly survey](https://www.eia.gov/petroleum/gasdiesel/gas_proc-methods.php) gives **area averages** for regular gasoline, including taxes. For example, I can’t look up a separate price for North Carolina in [this dataset](https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epmr_pte_dpgal_w.htm). It’s one of [six states in the Lower Atlantic](https://www.eia.gov/petroleum/weekly/includes/padds.php). **Stations** shows where nearby gas stations are. To use a price you saw at a specific station, choose **Enter a different pump price** in **Trip cost**.
 
 ## Tests
 
-Run either command from the activated environment. The second includes the tests and a temporary local server health check.
+In PowerShell with the virtual environment active, run `pytest -q`. To run the same tests and check that Streamlit starts, run `python tools/verify.py`.
 
-```powershell
-pytest -q
-python tools/verify.py
-```
-
-The [tests](tests) use temporary databases, simulated HTTP responses and a fake mail server. They cover missing reports, failed refreshes, partial tanks, forecast errors and isolation between visitors.
+The [tests](tests) use temporary databases and simulate API requests and email delivery. They check things like whether a [forecast uses future prices by accident](tests/test_forecast.py) and whether [one visitor can see another visitor’s receipts](tests/test_navigation.py).
 
 ## Price alerts on Windows
 
-1. Run the personal app, save a target on **Price alerts** and close Streamlit if you like. In the private `.env` set your EIA key, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `ALERT_TO`. Use an app password if required by your provider. Leave `PUBLIC_DEMO=false`.
-2. Run this preview in PowerShell. It sends no mail. The next three lines print the paths for Task Scheduler.
+I wanted to be able to close the app and still get an email if gas dropped below a certain price. [The alert checker](check_alerts.py) runs separately. It needs a fresh EIA report and only emails me once per area for each week that meets my target.
+
+1. In the local app, save a target under **Price alerts**. The checker looks for a weekly average at or below that amount.
+2. In your private `.env`, leave `PUBLIC_DEMO=false` and fill in `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `ALERT_TO`. Use an app password if your email provider requires one.
+3. In PowerShell with the virtual environment active, preview the alerts without sending email. The last three commands print the paths you’ll need.
 
    ```powershell
    python check_alerts.py --dry-run
@@ -78,28 +99,28 @@ The [tests](tests) use temporary databases, simulated HTTP responses and a fake 
    (Get-Location).Path
    ```
 
-3. In **Task Scheduler → Create Task**, add a daily trigger and a **Start a program** action. Use the paths above in order.
+4. In **Task Scheduler**, choose **Create Task**, add a daily trigger and select **Start a program**. Use the three paths in order.
 
-   | Field | Value |
+   | Field | What to enter |
    | --- | --- |
-   | Program/script | Full path to the virtual environment’s Python executable |
-   | Add arguments | Full path to `check_alerts.py` in quotes, followed by ` --dry-run` |
-   | Start in | Project folder without quotes |
+   | Program/script | The first path, ending in `python.exe` |
+   | Add arguments | The second path in quotes, followed by a space and `--dry-run` |
+   | Start in | The project folder, without quotes |
 
-4. Select **Do not start a new instance**, save and run once. Check for result `0x0`. Remove `--dry-run` only when ready to send mail. The checker requires a fresh EIA report and remembers the last emailed week for each area.
+5. Under **Settings**, choose **Do not start a new instance**. Save the task, run it once and look for `0x0` under **Last Run Result**. Remove `--dry-run` from the arguments when you’re ready to send email.
 
 ## Deploy a demo on Streamlit Community Cloud
 
-Push the tracked files to GitHub. In [Streamlit Community Cloud](https://share.streamlit.io/), choose **Create app**, select the public GitHub repository and `main`, and enter **`streamlit_app.py`**. Choose Python 3.14 in Advanced settings. Leave Secrets empty and deploy. [Deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+Push the project to a public GitHub repository. On [Streamlit Community Cloud](https://share.streamlit.io/), click **Create app** and select your repository and the `main` branch. Set the main file to `streamlit_app.py`, choose Python 3.14 under **Advanced settings**, leave **Secrets** empty and deploy.
 
-For a quick privacy check, load the example receipts, then open the demo in a separate browser session. The second log should be empty. Keep the personal app and email checker on your own computer.
+## Where the map comes from
 
-## Screenshots
+I saved [two stations in Raleigh](data/raleigh_stations.json) so you can still try the map when the search service is busy. The one-mile example for ZIP code 27601 includes [Shell on South Blount Street](https://www.openstreetmap.org/node/14525406402) and [Exxon on New Bern Avenue](https://www.openstreetmap.org/way/612773421). I saved the records on December 28, 2026. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 
-[Area comparison](docs/screenshots/comparison.png) · [Receipts and fuel economy](docs/screenshots/receipts.png) · [Phone view](docs/screenshots/phone.png)
+For a new search, [zipcodes](https://pypi.org/project/zipcodes/) looks up the center of the ZIP code locally using [GeoNames](https://www.geonames.org/) data ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The app sends that approximate location and the search radius to [Private.coffee’s Overpass service](https://overpass.private.coffee/). CARTO supplies the map tiles.
 
-## Project credit
+---
 
-I built this project with help from OpenAI Codex. I chose the features and reviewed the results. Codex helped me write the Python code, tests and documentation, and debug the EIA connection on Windows.
+I chose the features and reviewed the results. OpenAI Codex helped me write and debug the code, tests and documentation.
 
-[auricksmart](https://github.com/auricksmart) · [Project repository](https://github.com/auricksmart/gas-price-tracker)
+[auricksmart](https://github.com/auricksmart)

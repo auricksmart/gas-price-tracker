@@ -25,7 +25,7 @@ def zip_center(code):
 
 
 def raleigh_example():
-    """A dated, one-mile OpenStreetMap example, documented in DECISIONS.md."""
+    """Return the saved stations within a mile of the center of ZIP code 27601."""
     data = Path(__file__).resolve().parent / "data" / "raleigh_stations.json"
     _, lat, lon = zip_center("27601")
     return station_rows(json.loads(data.read_text(encoding="utf-8")), lat, lon, 1)
