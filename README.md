@@ -121,6 +121,6 @@ For a new search, [zipcodes](https://pypi.org/project/zipcodes/) looks up the ce
 
 ---
 
-I chose the features and reviewed the results. OpenAI Codex helped me write and debug the code, tests and documentation.
+I chose the features, wrote the code, and reviewed results. Codex helped me write tests, debug the code, and write documentation.
 
 [auricksmart](https://github.com/auricksmart)
